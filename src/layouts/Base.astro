@@ -1,0 +1,78 @@
+---
+import { Font } from "astro:assets";
+import { intro, person } from "../data/site";
+import "../styles/global.css";
+
+interface Props {
+  /** Leave out for the home page. */
+  title?: string;
+  /** A page that should stay out of search results, such as the one for a wrong address. */
+  hidden?: boolean;
+}
+
+const home = `${person.name}, ${person.role.toLowerCase()}`;
+const title = Astro.props.title ? `${Astro.props.title} \u00b7 ${person.name}` : home;
+const { hidden = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const card = new URL("/og.png", Astro.site);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: person.name,
+  url: person.url,
+  jobTitle: person.role,
+  worksFor: { "@type": "Organization", name: "Capital One" },
+  alumniOf: { "@type": "CollegeOrUniversity", name: "University of Washington" },
+  sameAs: [person.github, person.linkedin],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={intro.description} />
+    {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={person.name} />
+    <meta property="og:title" content={home} />
+    <meta property="og:description" content={intro.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={card} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {
+      /* The logo on trial, as the tab icon. It is an SVG only for now: once a logo is
+         settled it wants PNG copies as well, for the browsers and home screens that will
+         not take an SVG. */
+    }
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#10100f" media="(prefers-color-scheme: dark)" />
+
+    {/* Only the upright face is needed to draw the first screen. */}
+    <Font cssVariable="--font-newsreader" preload={[{ style: "normal" }]} />
+
+    {/* Before anything paints: a theme chosen on an earlier visit, and a mark that scripts run. */}
+    <script is:inline>
+      (function (root) {
+        root.classList.add("js");
+        try {
+          var theme = localStorage.getItem("theme");
+          if (theme === "light" || theme === "dark") root.dataset.theme = theme;
+        } catch (e) {}
+      })(document.documentElement);
+    </script>
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,22 @@
+---
+/**
+ * A project's name, set big, linking to the project.
+ *
+ * It is sent as ordinary text, one span per word, so it reads and kerns properly with
+ * no script at all. src/scripts/words then cuts it into letters and gives it the
+ * behaviour that matches `id`.
+ */
+interface Props {
+  id: string;
+  name: string;
+  href: string;
+}
+
+const { id, name, href } = Astro.props;
+const html = name
+  .split(" ")
+  .map((part) => `<span class="w">${part.replace(/&/g, "&amp;")}</span>`)
+  .join(" ");
+---
+
+<a class="word" href={href} data-word={id} set:html={html} />

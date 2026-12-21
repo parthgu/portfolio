@@ -1,0 +1,22 @@
+---
+import Mark from "../components/Mark.astro";
+import Base from "../layouts/Base.astro";
+import { person } from "../data/site";
+---
+
+<Base title="Nothing here" hidden>
+  <div class="page">
+    <header class="masthead">
+      <span class="masthead__mark"><Mark /></span>
+      <p class="masthead__name"><a href="/">{person.name}</a></p>
+    </header>
+
+    <main class="lost">
+      <h1 class="lost__name">Nothing here.</h1>
+      <p class="lead">
+        <span>That address does not lead anywhere.</span>{" "}
+        <span>Everything there is to see is on <a href="/">the one page</a>.</span>
+      </p>
+    </main>
+  </div>
+</Base>
