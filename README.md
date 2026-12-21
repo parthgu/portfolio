@@ -23,7 +23,8 @@ list is the part of the page that grows.
 
 ## Running it
 
-Needs Node 22.23 or newer.
+Needs Node 24, the version Vercel builds it with. `package.json` pins it, so the two
+cannot drift apart.
 
 ```sh
 npm install
@@ -71,10 +72,9 @@ than "Beans, Boots & Blaze" will wrap, or `--display` in `global.css` can come d
 
 `npm run build` writes plain files to `dist/`, which any static host can serve.
 
-The site has been on Vercel, so [`vercel.json`](vercel.json) is set up for that. It
-tells Vercel this is an Astro project, whatever the project was set to build before,
-and lets browsers keep the typeface and the script for a year: both are named after
-their contents, so a changed file is a new address.
+The site is on Vercel, and a push to `main` goes live. [`vercel.json`](vercel.json)
+lets browsers keep the typeface and the script for a year: both are named after their
+contents, so a changed file is a new address.
 
 ## Where things are
 
