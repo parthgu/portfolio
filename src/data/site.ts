@@ -5,7 +5,7 @@
 export const person = {
   name: "Parth Gupta",
   role: "Software Engineer",
-  email: "gparth02@hotmail.com",
+  email: "parthg.11@outlook.com",
   url: "https://www.parthgupta.dev",
   github: "https://github.com/parthgu",
   linkedin: "https://www.linkedin.com/in/parthgu",
