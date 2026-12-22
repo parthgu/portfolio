@@ -773,7 +773,9 @@ main {
 /* Graditar grows its gradient from a seed: the point the pointer first touched, or the
    dot of the i when nothing is pointing at it.
    The type is see-through and has two backgrounds behind it. On top, ink with a round
-   hole in it; underneath, the gradient. Widening the hole is the whole effect. */
+   hole in it; underneath, the gradient. Widening the hole is the whole effect.
+   The soft edge of the hole must never start below zero: Safari 26 then drops the ink
+   altogether, and the name is left in full colour at rest. */
 
 @property --seed {
   syntax: "<length>";
@@ -815,7 +817,7 @@ main {
   background:
     radial-gradient(
       circle at var(--seed-x) var(--seed-y),
-      transparent calc(var(--seed) - 0.6px),
+      transparent max(0px, var(--seed) - 0.6px),
       var(--ink) var(--seed)
     ),
     var(--graditar);
