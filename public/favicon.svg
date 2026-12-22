@@ -10,6 +10,6 @@
   <g fill="none" stroke-width="6">
     <circle cx="24" cy="24" r="11.5"/>
     <path d="M12.5 24V48"/>
-    <path d="M35.5 24V38.5A6.5 6.5 0 0 1 29 45H27.5"/>
+    <path d="M35.5 24V39.5A5.5 5.5 0 0 1 30 45H24"/>
   </g>
 </svg>
