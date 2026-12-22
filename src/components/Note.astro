@@ -1,0 +1,60 @@
+---
+/**
+ * One note in the margin: a job, or a project.
+ *
+ * `data-note` is what ties it to the phrase in the opening or the big name that goes
+ * with it. src/scripts/focus.ts brings the pair forward together.
+ */
+import type { Note } from "../data/notes";
+
+interface Props {
+  note: Note;
+  /** The title is a heading, unless a big name beside the list already is. */
+  heading?: boolean;
+}
+
+const { note, heading = true } = Astro.props;
+const Title = heading ? "h3" : "p";
+// A project's title is the way in to it, so it carries an arrow. A company's does not.
+const arrow = Boolean(note.project);
+// A project's links open in a new tab, so this page is still where it was left.
+const away = note.project ? { target: "_blank", rel: "noopener" } : {};
+---
+
+<li id={`note-${note.id}`} class="note" data-note={note.id} value={note.n}>
+  <span class="note__n" aria-hidden="true">{note.n}</span>
+  <Title class="note__title">
+    {
+      note.href ? (
+        <a href={note.href} {...away}>
+          {note.title}{arrow && (
+            // Drawn, not typed: the ↗ character turns into an emoji on some phones. The
+            // character in front of it is a joiner, which keeps the arrow from being
+            // left alone at the start of a line when a long title wraps.
+            <Fragment>&#8288;<svg class="arrow" viewBox="0 0 12 12" aria-hidden="true">
+              <path d="M2.75 9.25 9 3M4 2.75h5.25V8" />
+            </svg></Fragment>
+          )}
+        </a>
+      ) : (
+        note.title
+      )
+    }
+  </Title>
+  <span class="note__when">{note.when}</span>
+  {note.role && <p class="note__role">{note.role}</p>}
+  {note.body && <p class="note__body">{note.body}</p>}
+  {
+    (note.made || note.links.length > 0) && (
+      <p class="note__more">
+        {note.made && <em>{note.made}</em>}
+        {note.links.map((link) => (
+          // Read out of context, five links all called "GitHub" say nothing.
+          <a href={link.href} aria-label={`${note.title}: ${link.label}`} {...away}>
+            {link.label}
+          </a>
+        ))}
+      </p>
+    )
+  }
+</li>

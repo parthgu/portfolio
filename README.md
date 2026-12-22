@@ -1,25 +1,37 @@
 # parthgupta.dev
 
-My portfolio. One page, one typeface, no pictures.
+My portfolio. One page, one typeface, and no pictures until you point at a project.
 
-A few projects are featured. Their names are set as large as the page allows, and each
-one acts out the thing it names:
+The page is three rows, each built the same way: something set large on the left, and
+its details kept small in the margin on the right, as numbered notes. The opening has
+the jobs beside it, the big names have the projects, and the last sentence has the ways
+to get in touch.
+
+Point at anything that has a note (a company named in the opening, a big name, a note
+itself) and the two come forward together while the rest of the page steps back.
+Point at a project's note and its picture appears beside the pointer and follows it, a
+moment behind, as if on a spring. The picture is laid over the page, so nothing in the
+list moves to make room for it.
+
+A few projects are featured. Their names are set large beside the list, and each one
+acts out the thing it names:
 
 | Name | What it does |
 | --- | --- |
 | NotePal | Sets itself a quiz. The vowels drop out, leaving blanks, and are filled back in. |
-| Graditar | Grows its gradient from a seed: the dot of the i. The gradient is Graditar's own, for the seed `graditar`. |
+| Graditar | Grows its gradient from a seed: the point where the pointer first touched it, or the dot of the i when nothing is pointing at it. The gradient is Graditar's own, for the seed `graditar`. |
 | Garage | Comes apart into an exploded view, with a centre line through the parts and a numbered callout on each. |
 | Facey | Has an expression, and it follows the pointer: a smile below the name, a frown above it. |
-| Knockdown | Its letters are targets. Each falls flat when the pointer hits it, and they stand up again afterwards. |
 | Beans, Boots & Blaze | Each letter hops as the pointer passes and lands in the colour of the dog it belongs to. |
 
-A name performs while the pointer or the keyboard is on it, and once, unprompted, the
-first time it is scrolled into view. On a touch screen, where nothing can hover, it
-performs again whenever it comes back into view.
+A name performs while the pointer or the keyboard is on it, or on its note, and once,
+unprompted, the first time it is scrolled into view. On a touch
+screen, where nothing can hover, it performs again whenever it comes back into view,
+and a tap on a note does what pointing at it would, and holds until the next tap.
 
-Every other project is one thin row in a list under the big names, headed "Also". That
-list is the part of the page that grows.
+Every project, featured or not, is a note in the list beside the names: its name, its
+year, one line, and what it is made with. That list is the part of the page that
+grows. The names stay where they are while it scrolls past.
 
 ## Running it
 
@@ -36,7 +48,8 @@ npm run preview    # serves that build
 ## Changing what it says
 
 Every word on the page is in [`src/data/site.ts`](src/data/site.ts): who I am, the
-opening, the projects and the jobs.
+opening, the projects and the jobs. A job named in the opening is tied to its note
+automatically: the page looks for each `org` in the sentence.
 
 The copy is kept short on purpose. The opening runs to about five lines on a laptop,
 and a project or a job gets one line: the name does the showing. The opening says who I
@@ -50,11 +63,17 @@ page with the Chrome already installed on the machine, and the result is committ
 ## Adding a project
 
 Add it to `projects` in `src/data/site.ts`. It needs four things: a name, a link, a year
-and one line. That puts it in the "Also" list, where it costs the page one thin row, so
-there is no limit worth worrying about.
+and one line. That puts it in the list in the margin, where it costs the page a note two
+or three lines tall, so there is no limit worth worrying about.
 
-To set a project big instead, give it `featured: true`. Keep the big ones to about six.
-Each takes a quarter of a screen, and its behaviour is written by hand:
+Three more things are optional. `made` (what it is built with) and `links` (GitHub and
+the like) are a third line of the note. `shot` is the picture that floats beside the
+pointer: a 16:9 file in `src/assets/shots`, about 1440px wide, with a line saying what
+it shows. A project with no picture simply has none.
+
+To set a project's name big as well, give it `featured: true`. Keep the big ones to
+about six. They are meant to fit on one screen together, and a behaviour is written by
+hand:
 
 1. Write `src/scripts/words/<id>.ts` returning an `Act` (see
    [`act.ts`](src/scripts/words/act.ts)) and add it to `acts` in
@@ -63,10 +82,10 @@ Each takes a quarter of a screen, and its behaviour is written by hand:
    [`src/styles/global.css`](src/styles/global.css), keyed on `[data-word="<id>"]`.
 
 A featured project with no behaviour is simply set big, in type. To retire a big one,
-take `featured` off and it drops into the list with nothing else to change.
+take `featured` off and only its note is left, with nothing else to change.
 
-The big names are sized so the longest fits on one line of a wide screen. A name longer
-than "Beans, Boots & Blaze" will wrap, or `--display` in `global.css` can come down.
+The big names are sized so the longest fits its column on one line. A name longer than
+"Beans, Boots & Blaze" will wrap, or `--display` in `global.css` can come down.
 
 ## Putting it online
 
@@ -81,11 +100,17 @@ contents, so a changed file is a new address.
 | | |
 | --- | --- |
 | `src/data/site.ts` | The words. Start here. |
-| `src/pages/index.astro` | The page: masthead, the work, experience, contact, footer. |
+| `src/data/notes.ts` | Turns the jobs and projects into the numbered notes, and marks the jobs the opening names. |
+| `src/pages/index.astro` | The page: masthead, the three rows, footer. |
 | `src/layouts/Base.astro` | The `<head>`: the typeface, the link preview, the theme before first paint. |
+| `src/components/Note.astro` | One note in the margin. |
+| `src/components/Preview.astro` | The picture that floats beside the pointer, one layer per project. |
 | `src/components/Word.astro` | A project's name as it is sent: plain text that links to the project. |
 | `src/components/Mark.astro` | The logo, as it sits beside my name at the top and in the footer. |
+| `src/assets/shots` | The projects' pictures. |
 | `src/styles/global.css` | Everything visual. Colours and sizes are at the top, the names' behaviour at the bottom. |
+| `src/scripts/focus.ts` | Brings a note and what it belongs to forward, and lets the rest step back. |
+| `src/scripts/preview.ts` | Shows a project's picture beside the pointer and has it follow, on a spring. |
 | `src/scripts/words/index.ts` | Decides when a name performs: pointer, keyboard, first sight. |
 | `src/scripts/words/letters.ts` | Cuts a name into letters without losing its kerning. |
 | `src/scripts/words/motion.ts` | The one clock everything moves to, and the spring. |
@@ -95,26 +120,36 @@ contents, so a changed file is a new address.
 
 ## How it holds up
 
-- With scripts off the page is complete: the names are type, the theme follows the
-  system, the address is a link. Graditar still colours on hover, because that part
-  is CSS.
-- With "reduce motion" on, nothing is cut into letters and nothing moves. The two names
-  that carry colour still show it when touched.
+- With scripts off the page is complete: the names are type, a company in the opening
+  is a link to its note, the theme follows the system, the address is a link. Graditar
+  still colours on hover, because that part is CSS. The pictures need scripts, so
+  there are none.
+- With "reduce motion" on, nothing is cut into letters and nothing moves. Things still
+  come forward and step back, at once instead of fading, and a project's picture
+  stands still beside its note instead of following the pointer. The two names that
+  carry colour still show it when touched.
+- By keyboard, Tab reaches every phrase, name and note, and each comes forward as it is
+  reached. Escape lets go of one that was pinned with a tap. A click with a mouse pins
+  nothing.
 - It follows the system's light or dark setting. "Lights off" in the footer overrides
   it, and choosing what the system already has goes back to following it.
 - A screen reader hears each name as a name, not as a row of letters.
-- The whole page is one HTML file with its styles inside it, under 5 kB of script, and
-  the typeface. There are no images to load because there are none.
+- The whole page is one HTML file with its styles inside it, about 5 kB of script once
+  compressed, and the typeface. The pictures are not fetched until a mouse moves, so a
+  phone never loads them.
 
 ## Built with
 
 [Astro](https://astro.build), which turns it into plain files, and
 [Graditar](https://graditar.dev) for the gradient inside the name Graditar.
 
-The logo is on trial: "Shared bowl", one bowl with a p hanging from its left side and a
-g from its right. It is drawn once in `src/components/Mark.astro`, for the top and the
-foot of the page, and again in `public/favicon.svg`, for the browser tab. Swapping in a different
-logo means changing those two files. The link preview does not carry it yet.
+The logo is "Seated": one ring with a p's stem hanging from its left side and a g's tail
+from its right. It is drawn once in `src/components/Mark.astro`, for the top and the
+foot of the page, where its frame is cut to its ink so that the whole of it can be
+centred on the words beside it, and again in `public/favicon.svg`, in a square frame,
+for the browser tab. Changing the logo means changing those two files, and raising the
+`?v=` on the icon's link in `src/layouts/Base.astro` so that browsers fetch the new
+one. The link preview does not carry it yet.
 
 Set in [Newsreader](https://github.com/productiontype/Newsreader) by Production Type,
 under the SIL Open Font License 1.1. The licence is next to the font files in

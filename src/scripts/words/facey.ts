@@ -84,7 +84,6 @@ export function facey(word: Word): Act {
   }
 
   return {
-    reach: "row",
     enter(at) {
       timers.clear();
       if (at) follow(at);

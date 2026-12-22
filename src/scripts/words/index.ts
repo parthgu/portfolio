@@ -1,9 +1,9 @@
+import { LIT, type Lit } from "../focus";
 import type { Act, Point } from "./act";
 import { beans } from "./beans";
 import { facey } from "./facey";
 import { garage } from "./garage";
 import { graditar } from "./graditar";
-import { knockdown } from "./knockdown";
 import { cut } from "./letters";
 import { notepal } from "./notepal";
 
@@ -11,8 +11,9 @@ import { notepal } from "./notepal";
  * Brings the project names to life.
  *
  * Every name on the page acts out the thing it names. This file decides when: while
- * the pointer is on a name, while the keyboard is, and once, unprompted, the first
- * time a name is scrolled into view. What each one does is in the file named after it.
+ * the pointer is on a name, while the keyboard is, while its note in the margin is the
+ * one brought forward, and once, unprompted, the first time a name is scrolled into
+ * view. What each one does is in the file named after it.
  *
  * To give a new project a behaviour, write its file and add it to `acts` under the
  * project's `id` from src/data/site.ts.
@@ -23,7 +24,6 @@ const acts: Record<string, (el: HTMLElement) => Act> = {
   graditar,
   garage: (el) => garage(cut(el)),
   facey: (el) => facey(cut(el)),
-  knockdown: (el) => knockdown(cut(el)),
   beans: (el) => beans(cut(el)),
 };
 
@@ -41,9 +41,13 @@ const IN_VIEW = 0.95;
 
 interface Name {
   el: HTMLElement;
+  /** The name's line in the list of names. The pointer counts as on the name anywhere in it. */
+  row: HTMLElement;
   act: Act;
   /** The pointer is on it, so it is already performing for someone. */
   inside: boolean;
+  /** Its note is what is forward, so it performs until that lets go. */
+  held: boolean;
   /** Waiting in line for its first-sight performance. */
   queued: boolean;
   /** When it last performed, by the pointer or on its own. Zero if it never has. */
@@ -61,10 +65,13 @@ export async function names() {
   for (const el of document.querySelectorAll<HTMLElement>(".word[data-word]")) {
     const make = acts[el.dataset.word ?? ""];
     if (!make) continue;
-    const name: Name = { el, act: make(el), inside: false, queued: false, performed: 0 };
+    const row = el.closest<HTMLElement>(".name") ?? el;
+    const name: Name = { el, row, act: make(el), inside: false, held: false, queued: false, performed: 0 };
     listen(name);
     live.set(el, name);
   }
+
+  cited(live);
 
   // Coming back to the page with the back button restores it exactly as it was left,
   // which is mid-performance, with the pointer long gone. Put everything back to rest.
@@ -72,11 +79,50 @@ export async function names() {
     if (!event.persisted) return;
     for (const name of live.values()) {
       name.inside = false;
+      name.held = false;
       name.act.leave?.();
     }
   });
 
   firstSight(live);
+}
+
+/**
+ * A name performs for as long as its note in the margin is the thing brought forward:
+ * hovered, tabbed to, or pinned with a tap. It is the
+ * show the keyboard gets, since there is no pointer on the name to follow.
+ *
+ * When it is the name itself that was touched, there is nothing to do here: the pointer
+ * and the keyboard are already looked after in `listen`.
+ */
+function cited(live: Map<Element, Name>) {
+  const busy = (name: Name) => name.inside || name.el.matches(":focus-visible");
+  let holding: Name | null = null;
+
+  document.addEventListener(LIT, (event) => {
+    const { id, from } = (event as CustomEvent<Lit>).detail;
+    let next: Name | null = null;
+    for (const name of live.values()) {
+      if (name.row.dataset.note === id && !(from && name.row.contains(from))) next = name;
+    }
+    if (next === holding) return;
+
+    if (holding) {
+      holding.held = false;
+      // Unless the pointer has only moved from the note onto the name itself, in which
+      // case `listen` is about to take over and there is nothing to stop.
+      const arriving = Boolean(from && holding.row.contains(from));
+      if (!busy(holding) && !arriving) holding.act.leave?.();
+    }
+    holding = next;
+    if (next) {
+      next.held = true;
+      if (!busy(next)) {
+        next.performed = performance.now();
+        next.act.enter?.(null);
+      }
+    }
+  });
 }
 
 /**
@@ -103,7 +149,7 @@ function firstSight(live: Map<Element, Name>) {
     name.queued = false;
     // A quick scroll can carry a name off screen before its turn. It keeps its turn
     // for when it comes back.
-    if (name.inside || !inView(name.el)) return next();
+    if (name.inside || name.held || !inView(name.el)) return next();
     name.performed = performance.now();
     name.act.show();
     window.setTimeout(next, BETWEEN);
@@ -134,8 +180,7 @@ function firstSight(live: Map<Element, Name>) {
 }
 
 function listen(name: Name) {
-  const { el, act } = name;
-  const surface = act.reach === "row" ? (el.closest<HTMLElement>(".project") ?? el) : el;
+  const { el, act, row: surface } = name;
   let last: { x: number; y: number; t: number } | null = null;
 
   /** The pointer in the name's own terms: em from its top left corner. */
@@ -182,14 +227,14 @@ function listen(name: Name) {
   surface.addEventListener("pointerleave", (event) => {
     if (event.pointerType === "touch") return;
     name.inside = false;
-    act.leave?.();
+    if (!name.held) act.leave?.();
   });
 
   // The keyboard gets the same show the pointer does.
   el.addEventListener("focus", () => {
-    if (!name.inside && el.matches(":focus-visible")) act.enter?.(null);
+    if (!name.inside && !name.held && el.matches(":focus-visible")) act.enter?.(null);
   });
   el.addEventListener("blur", () => {
-    if (!name.inside) act.leave?.();
+    if (!name.inside && !name.held) act.leave?.();
   });
 }

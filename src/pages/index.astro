@@ -1,27 +1,31 @@
 ---
 import { graditarCss } from "graditar";
 import Mark from "../components/Mark.astro";
+import Note from "../components/Note.astro";
+import Preview from "../components/Preview.astro";
 import Word from "../components/Word.astro";
 import Base from "../layouts/Base.astro";
-import { experience, intro, person, projects } from "../data/site";
+import { cite, jobs, work } from "../data/notes";
+import { intro, person } from "../data/site";
 
 // The gradient inside the name Graditar. Drawn here, while the page is built, so the
 // colour is in the HTML and costs no script.
 const paint = graditarCss("graditar");
 const shown = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
-// A few projects are set big. The rest are a line each in the list under them, which
-// is where a growing number of projects goes without the page growing much.
-const big = projects.filter((project) => project.featured);
-const rest = projects.filter((project) => !project.featured);
+// Every project is a note in the margin. A few have their names set big beside the
+// list as well; a project that is not one of those costs the page its note and no more.
+const big = work.filter((note) => note.project?.featured);
 
-const [first, second] = intro.lead;
+// The opening, with the jobs it names tied to their notes.
+const cited = new Set<string>();
+const [first, second] = intro.lead.map((sentence) => cite(sentence, cited));
 ---
 
 <Base>
   <div class="page" style={`--graditar: ${paint}`}>
     <header class="masthead">
-      <span class="masthead__mark"><Mark /></span>
+      <Mark />
       <h1 class="masthead__name">{person.name}</h1>
       <nav class="masthead__nav" aria-label="Elsewhere">
         <a href={person.github} rel="me">GitHub</a>
@@ -31,103 +35,64 @@ const [first, second] = intro.lead;
     </header>
 
     <main>
-      <section class="intro">
-        <p class="lead">
-          <span>{first}</span>{" "}
-          <span>{second}</span>
-        </p>
+      <section class="row">
+        <div class="statement">
+          <p class="lead">
+            <span set:html={first} />{" "}
+            <span set:html={second} />
+          </p>
+        </div>
+        <h2 class="visually-hidden">Experience</h2>
+        <ol class="notes" aria-label="Experience">
+          {jobs.map((note) => <Note note={note} />)}
+        </ol>
       </section>
 
-      <section class="work" aria-labelledby="work">
-        <h2 id="work" class="visually-hidden">Work</h2>
-        <ol class="projects" hidden={big.length === 0}>
-          {
-            big.map((project) => (
-              <li class="project">
-                <h3 class="project__name">
-                  <Word id={project.id ?? ""} name={project.name} href={project.href} />
-                </h3>
-                <p class="project__blurb">{project.blurb}</p>
-                <ul class="project__meta">
-                  <li>{project.when}</li>
-                  {project.made && <li>{project.made}</li>}
-                  {project.links && project.links.length > 0 && (
-                    <li class="project__links">
-                      {project.links.map((link) => (
-                        // Read out of context, six links all called "GitHub" say nothing.
-                        <a href={link.href} aria-label={`${project.name}: ${link.label}`}>
-                          {link.label}
-                        </a>
-                      ))}
-                    </li>
-                  )}
-                </ul>
-              </li>
-            ))
-          }
-        </ol>
-
+      <section class:list={["row", "row--work", { "row--bare": big.length === 0 }]}>
+        <h2 class="visually-hidden">Work</h2>
         {
-          rest.length > 0 && (
-            <div class="also">
-              <h3 id="also" class="label">{big.length > 0 ? "Also" : "Work"}</h3>
-              <ul class="posts" aria-labelledby="also">
-                {rest.map((project) => (
-                  <li class="post">
-                    <span class="post__when">{project.when}</span>
-                    <span class="post__what">
-                      <a href={project.href}>{project.name}</a>
-                    </span>
-                    <span class="post__note">{project.blurb}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          big.length > 0 && (
+            <ol class="names">
+              {big.map((note) => (
+                <li class="name" data-note={note.id}>
+                  <h3 class="name__word">
+                    <Word id={note.project?.id ?? ""} name={note.title} href={note.href ?? ""} />
+                  </h3>
+                </li>
+              ))}
+            </ol>
           )
         }
-      </section>
-
-      <section class="experience" aria-labelledby="experience">
-        <h2 id="experience" class="label">Experience</h2>
-        <ol class="posts">
-          {
-            experience.map((post) => (
-              <li class="post">
-                <span class="post__when">{post.when}</span>
-                <span class="post__what">
-                  <a href={post.href}>{post.org}</a>
-                  <em>{post.role}</em>
-                </span>
-                {post.note && <span class="post__note">{post.note}</span>}
-              </li>
-            ))
-          }
+        <ol class="notes" aria-label="Work">
+          {work.map((note) => <Note note={note} heading={!big.includes(note)} />)}
         </ol>
       </section>
 
-      <section class="contact" aria-labelledby="contact">
-        <h2 id="contact" class="label">Contact</h2>
-        <div class="contact__body">
-          <p class="lead">
+      <section class="row">
+        <h2 class="visually-hidden">Contact</h2>
+        <div class="statement">
+          <p class="lead lead--quiet">
             The quickest way to reach me is <a href={`mailto:${person.email}`} data-email>{person.email}</a>.
           </p>
-          <ul class="contact__links">
-            <li>
-              <button type="button" class="link" data-copy={person.email} hidden>Copy the address</button>
-              <span class="visually-hidden" role="status" data-copy-status></span>
-            </li>
-            <li><a href={person.linkedin}>{shown(person.linkedin)}</a></li>
-            <li><a href={person.github}>{shown(person.github)}</a></li>
-          </ul>
         </div>
+        <ul class="links">
+          <li>
+            <button type="button" class="link" data-copy={person.email} hidden>Copy the address</button>
+            <span class="visually-hidden" role="status" data-copy-status></span>
+          </li>
+          <li><a href={person.linkedin}>{shown(person.linkedin)}</a></li>
+          <li><a href={person.github}>{shown(person.github)}</a></li>
+        </ul>
       </section>
     </main>
 
     <footer class="footer">
-      <span class="footer__mark"><Mark /></span>
+      <Mark />
       <p>&copy; {new Date().getFullYear()} {person.name}</p>
       <button type="button" class="link" data-theme-toggle hidden>Lights off</button>
     </footer>
+
+    <Preview notes={work} />
   </div>
 
   <script>

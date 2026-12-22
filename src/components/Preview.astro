@@ -1,0 +1,44 @@
+---
+/**
+ * The picture of a project, which floats beside the pointer while that project's note
+ * is pointed at and follows it about, a little behind (see src/scripts/preview.ts).
+ *
+ * Every project with a `shot` gets a layer here. They are stacked, and the one whose
+ * note is forward is the one that shows. It takes up no room on the page: nothing
+ * moves to make way for it, and on a touch screen, where nothing is pointed at, it is
+ * never shown and its pictures are never fetched.
+ */
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import type { Note } from "../data/notes";
+
+interface Props {
+  notes: Note[];
+}
+
+const { notes } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/shots/*", { eager: true });
+const shots = notes.flatMap((note) => {
+  const shot = note.project?.shot;
+  if (!shot) return [];
+  const file = files[`../assets/shots/${shot.file}`];
+  if (!file) throw new Error(`${note.title}: there is no src/assets/shots/${shot.file}`);
+  return [{ id: note.id, src: file.default, alt: shot.alt }];
+});
+---
+
+{
+  shots.length > 0 && (
+    // Hidden until a mouse moves, which is also what lets the pictures start loading.
+    // It is left out of what a screen reader reads: the note beside it says what the
+    // project is, and a picture that comes and goes with the pointer would only interrupt.
+    <div class="preview" data-preview hidden aria-hidden="true">
+      {shots.map((shot) => (
+        <div class="preview__shot" data-note={shot.id}>
+          <Image src={shot.src} alt={shot.alt} widths={[360, 720]} sizes="22rem" loading="lazy" />
+        </div>
+      ))}
+    </div>
+  )
+}

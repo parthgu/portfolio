@@ -27,6 +27,9 @@ export const intro = {
    * or count the projects, so it never grows as they are added. About five lines on a
    * laptop is right: enough to say something, not enough to be a wall.
    *
+   * A job named here by its `org` (see `experience` below) is marked on the page and
+   * tied to its note in the margin, with nothing to do here: the page finds the name.
+   *
    * (\u00a0 is a space a line cannot break at. It keeps "Capital One" in one piece.)
    */
   lead: [
@@ -38,12 +41,13 @@ export const intro = {
 /**
  * The projects, in the order they should appear.
  *
- * A few are `featured`. Their names are set big, and each acts out the thing it names.
- * Keep that to about six: a big name takes a quarter of a screen, and its behaviour
- * has to be written by hand.
+ * Every project is a note in the margin beside the work: its name, its year and one
+ * line. That list is the part of the page that is meant to grow, so a new project needs
+ * only the first four fields here.
  *
- * Every other project is one line in the list under them. That list is the part of the
- * page that is meant to grow, so a new project needs only the first four fields here.
+ * A few are `featured` as well. Their names are set big beside the list, and each acts
+ * out the thing it names. Keep that to about six: the big names are meant to fit on one
+ * screen, and a behaviour has to be written by hand.
  */
 export interface Project {
   name: string;
@@ -54,17 +58,22 @@ export interface Project {
   /** One short line. The name does the showing; this only says what the thing is. */
   blurb: string;
 
-  /** Set big. Leave it out and the project is a line in the list. */
+  /** Set big as well. Leave it out and the project is only its note in the list. */
   featured?: boolean;
   /**
    * Which behaviour the big name has, from src/scripts/words. A featured project
    * with no behaviour there is simply set in type.
    */
   id?: string;
-  /** What it is made with, shown beside a big name. */
+  /** What it is made with, shown small under the one line. */
   made?: string;
-  /** Other places to go, shown beside a big name. */
+  /** Other places to go, shown after that. One that only repeats `href` is left out. */
   links?: { label: string; href: string }[];
+  /**
+   * A picture of it, which floats beside the pointer while its note is pointed at: a
+   * 16:9 file in src/assets/shots, about 1440px wide, and a line saying what it shows.
+   */
+  shot?: { file: string; alt: string };
 }
 
 export const projects: Project[] = [
@@ -77,6 +86,10 @@ export const projects: Project[] = [
     blurb: "An AI notebook that turns notes into flashcards and quizzes.",
     made: "Next.js, TypeScript, Firebase, OpenAI, Stripe",
     links: [{ label: "mynotepal.ai", href: "https://mynotepal.ai" }],
+    shot: {
+      file: "notepal.jpg",
+      alt: "NotePal’s home page: The notebook that studies with you.",
+    },
   },
   {
     featured: true,
@@ -91,6 +104,10 @@ export const projects: Project[] = [
       { label: "GitHub", href: "https://github.com/parthgu/graditar" },
       { label: "npm", href: "https://www.npmjs.com/package/graditar" },
     ],
+    shot: {
+      file: "graditar.jpg",
+      alt: "Graditar’s home page: Beautiful deterministic gradient avatars, with one below a box to try a seed in.",
+    },
   },
   {
     featured: true,
@@ -104,6 +121,10 @@ export const projects: Project[] = [
       { label: "Open the garage", href: "https://garage-amber-nine.vercel.app" },
       { label: "GitHub", href: "https://github.com/parthgu/garage" },
     ],
+    shot: {
+      file: "garage.jpg",
+      alt: "The front of a black BMW M4 in profile, before a giant M4.",
+    },
   },
   {
     featured: true,
@@ -117,19 +138,10 @@ export const projects: Project[] = [
       { label: "Try it", href: "https://parthgu.github.io/facey/" },
       { label: "GitHub", href: "https://github.com/parthgu/facey" },
     ],
-  },
-  {
-    featured: true,
-    id: "knockdown",
-    name: "Knockdown",
-    href: "https://parthgu.github.io/knockdown/",
-    when: "2023 as a team project, rebuilt 2026",
-    blurb: "A 3D slingshot game about knocking raccoons off their forts.",
-    made: "Unity 6, C#, WebGL",
-    links: [
-      { label: "Play it", href: "https://parthgu.github.io/knockdown/" },
-      { label: "GitHub", href: "https://github.com/parthgu/knockdown" },
-    ],
+    shot: {
+      file: "facey.jpg",
+      alt: "Facey’s start screen: Make a face. Get a filter.",
+    },
   },
   {
     featured: true,
@@ -143,6 +155,10 @@ export const projects: Project[] = [
       { label: "beansbootsblaze.com", href: "https://beansbootsblaze.com" },
       { label: "GitHub", href: "https://github.com/parthgu/beansbootsblaze" },
     ],
+    shot: {
+      file: "beans.jpg",
+      alt: "A voxel dog park with three dogs, a kennel and an agility course.",
+    },
   },
 ];
 

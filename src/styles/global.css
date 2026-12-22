@@ -2,7 +2,7 @@
    Paper and ink.
 
    The page is one typeface in two colours. The only other colours are the ones the
-   projects bring with them, and they stay out of sight until a name is touched.
+   projects bring with them, and they stay out of sight until a project is touched.
    ------------------------------------------------------------------------------------ */
 
 :root {
@@ -14,6 +14,11 @@
   --ink-3: light-dark(#8f8e88, #6f6e69);
   --rule: light-dark(#e2e1db, #2a2a28);
 
+  /* What the sentences fade to while something else is brought forward, and the tint
+     that wipes in behind a phrase when it is the thing brought forward. */
+  --faint: color-mix(in oklab, var(--ink) 22%, var(--paper));
+  --wash: color-mix(in oklab, var(--ink) 9%, transparent);
+
   --notepal: light-dark(#1d6ff2, #5b9dff);
   --beans: #3fae62;
   --boots: #f56aa5;
@@ -23,14 +28,14 @@
 
   --serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
 
-  /* Two vertical lines hold the page together: the margin, and the text one rail in. */
-  --gutter: clamp(1.25rem, 4vw, 3.5rem);
-  --rail: clamp(3.5rem, 8.4vw, 9rem);
+  --gutter: clamp(1.25rem, 4.6vw, 4.5rem);
 
-  --display: clamp(3.25rem, 9.1vw, 10.5rem);
+  /* The big names. On a phone the longest one wraps; from here up it is sized again,
+     further down this file, so that it fits its column on one line. */
+  --display: clamp(3rem, 15.2vw, 5.5rem);
   --lead: clamp(1.5rem, 1rem + 1.9vw, 2.75rem);
-  --body: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
   --small: clamp(0.9375rem, 0.9rem + 0.12vw, 1.0625rem);
+  --note: 0.9375rem;
 
   /* Line height of the big names, and how far that puts their baseline above the bottom
      of the line: Newsreader's descender is 0.265em, and half of whatever the line height
@@ -41,6 +46,8 @@
 
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  /* How the rest of the page steps back, and comes back. */
+  --recede: 260ms var(--ease-out);
 }
 
 :root[data-theme="light"] {
@@ -68,7 +75,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--serif);
-  font-size: var(--body);
+  font-size: 1rem;
   font-weight: 400;
   line-height: 1.45;
   font-kerning: normal;
@@ -150,56 +157,53 @@ a:hover {
 }
 
 /* ------------------------------------------------------------------------------------
-   The page
+   The page.
+
+   Three rows, each built the same way: something set large on the left, and its
+   details kept small in the margin on the right. The opening has the jobs beside it,
+   the big names have the projects, and the last sentence has the ways to get in touch.
+   On a narrow screen the margin goes under what it belongs to.
    ------------------------------------------------------------------------------------ */
 
 .page {
-  max-width: 120rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  max-width: 97.5rem;
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
 
-/* Anything in the left margin: the dot, the numbers, the section names. */
-.label,
-.project::before {
-  color: var(--ink-3);
-  font-size: var(--small);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
-/* The name starts on the same line as the text under it, with the links at the far
-   side and the logo out in the rail, on the margin. */
+/* The logo, whose page it is, and the links at the far side, all on one line. */
 .masthead {
   display: flex;
   align-items: baseline;
   padding-block: clamp(1.25rem, 2.6vw, 2.25rem);
-  padding-left: var(--rail);
   font-size: var(--small);
 }
 
-/* The logo stands in the rail, at the top of the page and again at the foot. */
-.masthead__mark,
-.footer__mark {
-  flex: none;
-  width: var(--rail);
-  margin-left: calc(-1 * var(--rail));
-}
+/* The logo is centred on the capitals of the words beside it, at the top of the page
+   and at the foot alike: the whole of it, ring and tails together, stands as far above
+   the top of the P as it hangs below the line the words sit on. Its frame is cut to
+   its ink (see Mark.astro), so centring the frame is centring what can be seen.
 
-/* The logo is drawn on a square of 48 units. Its bowl takes up the top 31 of them and
-   its two tails hang in the 17 below, so it is set like a letter: the bowl sits on the
-   line the words sit on, and the tails go under it, the way the p in Gupta does.
+   Centring it on the whole line is not the same thing, and looks low. A line of type
+   keeps room under the words for the tails of letters like p and g, so the middle of
+   the line is below the middle of the capitals, by the 0.147em this lifts it. That
+   figure is Newsreader's at this line height; a different typeface would want its own.
 
-   --mark is the side of that square. It is larger than the words beside it, at the top
-   of the page and at the foot alike: at their height it reads as a stray letter, not a
-   logo. Any larger than this and it would start to push the header taller. */
+   --mark is how tall the logo is. It is taller than the capitals by about half again:
+   at their height it reads as a stray letter, not a logo. */
 .mark {
-  --mark: 1.375em;
+  --mark: 1.103em;
   display: block;
-  width: var(--mark);
+  flex: none;
+  align-self: center;
+  width: auto;
   height: var(--mark);
-  margin-bottom: calc(-17 * var(--mark) / 48);
+  aspect-ratio: 29 / 38.5;
+  margin-right: 0.82em;
+  translate: 0 -0.147em;
   overflow: visible;
 }
 
@@ -225,83 +229,134 @@ a:hover {
   text-decoration-color: currentColor;
 }
 
-.intro {
-  padding-left: var(--rail);
-  padding-block: clamp(3.5rem, 12vh, 9rem) clamp(3rem, 10vh, 7.5rem);
+main {
+  flex: 1;
+  padding-block: clamp(3rem, 12vh, 8.5rem) clamp(5rem, 15vh, 10rem);
+}
+
+.row {
+  display: grid;
+  row-gap: 2.25rem;
+}
+
+.row + .row {
+  margin-top: clamp(4.5rem, 13vh, 9rem);
+}
+
+/* ------------------------------------------------------------------------------------
+   The sentences, set large.
+   ------------------------------------------------------------------------------------ */
+
+/* --text and --quiet are the two colours a sentence uses. They are named here so that
+   one rule, further down, can fade a whole sentence when something else is forward. */
+.statement {
+  --text: var(--ink);
+  --quiet: var(--ink-2);
+  color: var(--text);
+  transition: color var(--recede);
 }
 
 .lead {
-  max-width: 21em;
+  max-width: 22em;
   font-size: var(--lead);
   font-weight: 380;
   line-height: 1.16;
   letter-spacing: -0.017em;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
-.lead span + span {
-  color: var(--ink-2);
+.lead > span + span,
+.lead--quiet {
+  color: var(--quiet);
+  transition: color var(--recede);
+}
+
+.lead--quiet a {
+  color: var(--text);
+  transition:
+    color var(--recede),
+    text-decoration-color 0.2s;
+}
+
+/* A phrase that has a note in the margin: an underline, the note's number, and a tint
+   that wipes in behind it when the two are brought forward. */
+.ref {
+  margin-inline: -0.09em;
+  padding-inline: 0.09em;
+  border-radius: 0.07em;
+  color: inherit;
+  text-decoration: none;
+  background: linear-gradient(var(--wash), var(--wash)) no-repeat left center / 0% 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition:
+    background-size 360ms var(--ease-out),
+    color var(--recede);
+}
+
+.ref__phrase {
+  text-decoration: underline;
+  text-decoration-thickness: max(1px, 0.022em);
+  text-underline-offset: 0.17em;
+  text-decoration-color: color-mix(in oklab, var(--ink) 38%, var(--paper));
+  transition: text-decoration-color var(--recede);
+}
+
+.ref__n {
+  position: relative;
+  top: -1.12em;
+  margin-left: 0.12em;
+  font-size: 0.39em;
+  font-weight: 460;
+  line-height: 0;
+  letter-spacing: 0;
+  vertical-align: baseline;
+  font-variant-numeric: lining-nums;
+}
+
+/* The comma or full stop after a note's number sits under it, not beyond it. */
+.ref__after {
+  margin-left: -0.2em;
+}
+
+.ref:hover,
+.ref:focus-visible,
+.ref[data-lit] {
+  background-size: 100% 100%;
 }
 
 /* ------------------------------------------------------------------------------------
-   The work. Six names, set as large as the longest one allows.
+   The big names. Everything a name does when touched is in the last part of this file.
    ------------------------------------------------------------------------------------ */
 
-.projects {
-  counter-reset: project;
-}
-
-.project {
-  counter-increment: project;
+.names {
   display: grid;
-  grid-template-columns: var(--rail) minmax(0, 36rem) minmax(0, 1fr);
-  column-gap: 0;
-  align-items: baseline;
-  padding-block: clamp(1.4rem, 3vw, 2.75rem);
-}
-
-.project::before {
-  content: counter(project);
-  grid-column: 1;
-  grid-row: 1;
-}
-
-.project__name {
-  grid-column: 2 / -1;
-  grid-row: 1;
+  justify-items: start;
   font-size: var(--display);
+}
+
+/* A name's line is only as wide as the name, and the lines touch, so the pointer goes
+   straight from one name to the next with nothing in between to let the page settle.
+
+   The space between two names is what a name performs in: Garage stands its numbers
+   in it, and they have to clear the name above. Tighter than this and they do not. */
+.name {
+  min-width: 0;
+  max-width: 100%;
+  padding-block: 0.15em 0.19em;
+  transition: opacity var(--recede);
+}
+
+.name:first-child {
+  padding-top: 0;
+}
+
+.name__word {
   font-weight: 500;
   line-height: var(--name-lh);
   letter-spacing: -0.032em;
 }
 
-.project__blurb {
-  grid-column: 2;
-  margin-top: clamp(0.85rem, 1.5vw, 1.6rem);
-  text-wrap: pretty;
-}
-
-.project__meta {
-  grid-column: 3;
-  justify-self: end;
-  margin-top: clamp(0.85rem, 1.5vw, 1.6rem);
-  padding-left: clamp(1.5rem, 4vw, 4rem);
-  color: var(--ink-2);
-  font-size: var(--small);
-  font-style: italic;
-  text-align: right;
-}
-
-.project__links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0 1.1em;
-  font-style: normal;
-  color: var(--ink);
-}
-
-/* The name itself. Everything it does when touched is in the last part of this file. */
 .word {
   display: inline-block;
   position: relative;
@@ -325,94 +380,239 @@ a:hover {
 }
 
 /* ------------------------------------------------------------------------------------
-   The rest of the work, experience and contact.
+   The notes in the margin: the jobs, and the projects.
 
-   Three sections built the same way: a name in the rail, and beside it a table of thin
-   rows (or, for contact, a sentence). "Also" is the list of projects that are not set
-   big. It is the part of the page that grows, a line at a time.
+   The list of projects is the part of the page that grows. A new one is a line or two
+   here and nothing anywhere else.
    ------------------------------------------------------------------------------------ */
 
-.also,
-.experience,
-.contact {
+.notes,
+.links {
+  font-size: var(--note);
+}
+
+.note {
   display: grid;
-  grid-template-columns: var(--rail) minmax(0, 1fr);
+  /* The title never gives up a whole word to make room for the date. */
+  grid-template-columns: 1.7rem minmax(min-content, 1fr) auto;
   align-items: baseline;
-  padding-top: clamp(4.5rem, 13vw, 11rem);
-}
-
-/* It carries on from the names above it, so it sits closer to them than a new section would. */
-.also {
-  padding-top: clamp(2.25rem, 5vw, 4.5rem);
-}
-
-/* And its rows are a little tighter than a job's: it is an index, and it will get long. */
-.also .post {
-  padding-block: 0.62em 0.68em;
-}
-
-.posts {
+  padding-block: 0.8rem 1rem;
   border-top: 1px solid var(--rule);
+  scroll-margin-block: 1.5rem;
+  transition:
+    opacity var(--recede),
+    border-color var(--recede);
 }
 
-.post {
-  display: grid;
-  grid-template-columns: minmax(6.5em, 0.17fr) minmax(0, 0.31fr) minmax(0, 0.52fr);
-  column-gap: clamp(1rem, 2.5vw, 2.5rem);
-  align-items: baseline;
-  padding-block: 0.8em 0.85em;
-  border-bottom: 1px solid var(--rule);
-}
-
-.post__when {
+.note__n {
   color: var(--ink-2);
-  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
-.post__what a {
+.note__title {
+  font-size: 1.0625rem;
+  font-weight: 460;
+  line-height: 1.3;
+}
+
+.note__title a {
   text-decoration-color: transparent;
 }
 
-.post__what a:hover {
+.note__title a:hover {
   text-decoration-color: currentColor;
 }
 
-.post__what em {
-  display: block;
-  color: var(--ink-2);
+.arrow {
+  width: 0.62em;
+  height: 0.62em;
+  margin-left: 0.34em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 220ms var(--ease-out);
 }
 
-.post__note {
+.note__title a:hover .arrow {
+  transform: translate(0.12em, -0.12em);
+}
+
+/* Usually a year. When it is a phrase and the margin is narrow, it takes two lines. */
+.note__when {
+  padding-left: 1rem;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums lining-nums;
+  text-align: right;
+  text-wrap: balance;
+}
+
+.note__role,
+.note__body,
+.note__more {
+  grid-column: 2 / -1;
   color: var(--ink-2);
   text-wrap: pretty;
 }
 
-.contact__links {
+.note__role,
+.note__more em {
+  font-style: italic;
+}
+
+/* What a project is made with, and where else to look at it. It is always there: a
+   line that opened only on the note in focus made the whole list move under the pointer. */
+.note__more {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3em 1.6em;
-  margin-top: 1.4em;
+  gap: 0 0.9em;
 }
 
-.contact .lead {
-  max-width: 19em;
-  color: var(--ink-2);
+.note__more a {
+  text-decoration-color: transparent;
 }
 
-.contact .lead a {
+.note__more a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* The ways to get in touch, beside the last sentence. */
+.links li {
+  padding-block: 0.8rem;
+  border-top: 1px solid var(--rule);
+  font-size: 1.0625rem;
+  transition: opacity var(--recede);
+}
+
+/* "Copy the address" needs scripts. Without them its row is not there at all. */
+.links li:has(> [data-copy][hidden]) {
+  display: none;
+}
+
+.links a,
+.links .link {
+  text-decoration-color: transparent;
+}
+
+.links a:hover,
+.links .link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ------------------------------------------------------------------------------------
+   The picture.
+
+   A project's picture floats beside the pointer while its note is pointed at, and
+   follows it (src/scripts/preview.ts says where it goes). It is laid over the page and
+   takes up no room in it, so nothing has to move when it comes and goes. Each project
+   that has a picture is a layer of it, and the layer that shows is the one whose note
+   is forward.
+   ------------------------------------------------------------------------------------ */
+
+.preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: clamp(14rem, 24vw, 22rem);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--rule);
+  /* A line round the edge, which keeps a picture as dark or as pale as the page from
+     running into it, and a shadow to lift it off the notes it passes over. */
+  box-shadow:
+    0 0 0 1px light-dark(rgb(19 19 18 / 0.12), rgb(236 235 229 / 0.16)),
+    0 1.1rem 2.6rem -0.9rem light-dark(rgb(19 19 18 / 0.4), rgb(0 0 0 / 0.85));
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.94;
+  transition:
+    opacity 0.16s,
+    scale 0.3s var(--ease-out);
+  will-change: transform;
+}
+
+.preview.is-on {
+  opacity: 1;
+  scale: 1;
+  transition-duration: 0.22s, 0.4s;
+}
+
+.preview__shot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+
+.preview__shot[data-lit] {
+  opacity: 1;
+}
+
+.preview__shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ------------------------------------------------------------------------------------
+   Focus: one thing forward, the rest steps back.
+
+   src/scripts/focus.ts puts data-focus on the page while the pointer or the keyboard
+   is on a phrase, a note or a big name, and data-lit on everything that belongs with it.
+   ------------------------------------------------------------------------------------ */
+
+:root[data-focus] .statement {
+  --text: var(--faint);
+  --quiet: var(--faint);
+}
+
+:root[data-focus] .ref__phrase {
+  text-decoration-color: transparent;
+}
+
+:root[data-focus] .ref[data-lit] {
   color: var(--ink);
 }
 
-/* The foot of the page mirrors the top: the logo on the margin, whose page it is on
-   the text's line, and the light switch at the far side. The logo is the same size as
-   the one at the top but the grey of the words beside it, which is what keeps it
-   quieter. The rule above runs the full width, margin to margin. */
+:root[data-focus] .note,
+:root[data-focus] .links li {
+  opacity: 0.26;
+}
+
+:root[data-focus] .name {
+  opacity: 0.2;
+}
+
+:root[data-focus] .note[data-lit],
+:root[data-focus] .name[data-lit] {
+  opacity: 1;
+}
+
+/* Whatever the keyboard is on never steps back, even when a pointer left resting
+   somewhere else on the page has brought another thing forward. */
+:root[data-focus] :is(.note, .name, .links li):has(:focus-visible) {
+  opacity: 1;
+}
+
+:root[data-focus] .statement a:focus-visible {
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------------------------------
+   The foot of the page mirrors the top: the logo, whose page it is, and the light
+   switch at the far side. The logo is the same size as the one at the top but the grey
+   of the words beside it, which is what keeps it quieter.
+   ------------------------------------------------------------------------------------ */
+
 .footer {
   display: flex;
   align-items: baseline;
-  margin-top: clamp(5rem, 14vw, 12rem);
   padding-block: 1.4rem clamp(1.5rem, 3vw, 2.5rem);
-  padding-left: var(--rail);
   border-top: 1px solid var(--rule);
   color: var(--ink-2);
   font-size: var(--small);
@@ -423,122 +623,89 @@ a:hover {
 }
 
 /* ------------------------------------------------------------------------------------
-   Narrower screens, in two steps.
+   Wider screens, in two steps.
 
-   First the page stops setting things side by side: a project's details go under its
-   description, a section's name goes above it, and a job reads down instead of across.
-   The rail is still there, with the numbers in it.
+   First there is room for the notes to run in two columns under what they belong to,
+   and for the longest name to fit on one line.
    ------------------------------------------------------------------------------------ */
 
-@media (max-width: 66rem) {
-  .project {
-    grid-template-columns: var(--rail) minmax(0, 1fr);
-  }
-
-  .project__blurb {
-    max-width: 36rem;
-  }
-
-  .project__meta {
-    grid-column: 2;
-    justify-self: start;
-    padding-left: 0;
-    margin-top: 0.7rem;
-    text-align: left;
-  }
-
-  .project__links {
-    justify-content: flex-start;
-  }
-
-  .also,
-  .experience,
-  .contact {
-    row-gap: 1.25rem;
-  }
-
-  .also > *,
-  .experience > *,
-  .contact > * {
-    grid-column: 2;
-  }
-
-  .post {
-    grid-template-columns: 5.5em minmax(0, 1fr);
-    row-gap: 0.35em;
-  }
-
-  .post__note {
-    grid-column: 2;
-    max-width: 36rem;
+@media (min-width: 40rem) {
+  :root {
+    --display: 9.3vw;
   }
 }
 
-/* Then, on a phone, the rail folds away and everything sits on the one margin. */
+@media (min-width: 40rem) and (max-width: 61.99rem) {
+  .notes {
+    columns: 2;
+    column-gap: 2.5rem;
+  }
 
-@media (max-width: 46rem) {
+  .note {
+    break-inside: avoid;
+  }
+}
+
+/* Then the notes move into the margin, beside what they belong to. */
+
+@media (min-width: 62rem) {
   :root {
-    --rail: 0px;
-    --display: clamp(3rem, 15.2vw, 5.5rem);
+    /* The left column is 61% of the page, and both sizes follow it. The names are as
+       large as lets "Beans, Boots & Blaze" fill it on one line; a longer name than
+       that will wrap. The opening is as large as keeps it to about five lines. */
+    --display: clamp(3rem, 5.9vw, 5.85rem);
+    --lead: clamp(1.5rem, 2.57vw, 2.5rem);
   }
 
-  /* With no rail to stand in, the logo sits directly in front of the words. */
-  .masthead__mark,
-  .footer__mark {
-    width: auto;
-    margin: 0 0.5em 0 0;
+  /* The margin is as wide as it can be made without the big names giving anything up:
+     on a laptop a project's one line then fits on one line. */
+  .row {
+    grid-template-columns: minmax(0, 1.82fr) minmax(0, 1fr);
+    column-gap: 5.35%;
+    align-items: start;
   }
 
-  /* A little smaller than on a wide screen, so that it, the name and the three links
-     still share one line on the narrowest phones. */
+  /* What is set large stays in view while a long margin scrolls past it. */
+  .statement {
+    position: sticky;
+    top: 2rem;
+  }
+
+  /* Sit the margin's top edge on the cap line of the first line beside it. */
+  .row > .notes,
+  .row > .links {
+    margin-top: calc(var(--lead) * 0.125);
+  }
+
+  /* The capitals of a big name stand a little above its line, which is set tight. */
+  .row--work > .notes {
+    margin-top: calc(var(--display) * -0.032);
+  }
+
+  /* No big names at all: the list has the row to itself. */
+  .row--bare > .notes {
+    grid-column: 1 / -1;
+    max-width: 40rem;
+  }
+}
+
+/* The names stay in view as well, on a screen tall enough to hold all of them. */
+@media (min-width: 62rem) and (min-height: 44rem) {
+  .names {
+    position: sticky;
+    top: 2rem;
+  }
+}
+
+/* On a phone the logo is a little smaller, so that it, the name and the three links
+   still share one line on the narrowest ones. */
+@media (max-width: 46rem) {
   .mark {
-    --mark: 1.25em;
+    --mark: 1.003em;
   }
 
   .masthead__nav {
     padding-left: 0.25rem;
-  }
-
-  /* Balancing stops working past six lines, which the opening runs to on a phone, and
-     would leave its last word alone on a line. This only keeps that from happening. */
-  .lead {
-    text-wrap: pretty;
-  }
-
-  /* The numbers lived in the rail. Without one they would crowd the names. */
-  .project::before {
-    display: none;
-  }
-
-  .project__name,
-  .project__blurb,
-  .project__meta,
-  .also > *,
-  .experience > *,
-  .contact > * {
-    grid-column: 1 / -1;
-  }
-
-  /* A project in the list: its name and year on one line, and what it is under them,
-     small enough to stay on one line itself. Each new project costs the page very little. */
-  .also .post {
-    grid-template-columns: minmax(0, 1fr) auto;
-    row-gap: 0.1em;
-  }
-
-  .also .post__what {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .also .post__when {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .also .post__note {
-    grid-column: 1 / -1;
-    font-size: var(--small);
   }
 }
 
@@ -603,7 +770,8 @@ a:hover {
     color 0s;
 }
 
-/* Graditar grows its gradient from a seed: the dot of the i.
+/* Graditar grows its gradient from a seed: the point the pointer first touched, or the
+   dot of the i when nothing is pointing at it.
    The type is see-through and has two backgrounds behind it. On top, ink with a round
    hole in it; underneath, the gradient. Widening the hole is the whole effect. */
 
@@ -618,21 +786,27 @@ a:hover {
   transition: --seed 0.5s var(--ease-out);
 }
 
-[data-word="graditar"]:is(:focus-visible, .is-grown) {
-  --seed: 3em;
+/* Grown on first sight, by the keyboard, and whenever the name or its note is the thing
+   brought forward. From the dot, 3em reaches both ends of the name. From wherever the
+   pointer came in, the script says how far it is to the furthest corner (--reach). */
+[data-word="graditar"]:is(:focus-visible, .is-grown),
+.name[data-lit] [data-word="graditar"] {
+  --seed: var(--reach, 3em);
   transition-duration: 1s;
 }
 
-/* Only where there is a pointer to take away again. A tap would leave the colour on. */
+/* Without scripts, pointing at it does the same. Only where there is a pointer to take
+   away again: a tap would leave the colour on. */
 @media (hover: hover) {
   [data-word="graditar"]:hover {
-    --seed: 3em;
+    --seed: var(--reach, 3em);
     transition-duration: 1s;
   }
 }
 
 [data-word="graditar"] .w {
-  /* Where the dot is. The script measures --seed-x; this is close enough without it. */
+  /* Where the hole opens: on the dot of the i, until the script moves it to where the
+     pointer came in. The script measures the dot too; this is close enough without it. */
   --seed-x: 2.39em;
   --seed-y: calc(0.14em + var(--name-lh) * 1em - var(--baseline) - 0.666em);
   /* Room for the tops of the d and t, which stand taller than the line. */
@@ -690,8 +864,10 @@ a:hover {
   /* Half the tracking back to the left, to stand on the middle of the letter. */
   left: calc(50% + 0.016em);
   bottom: calc(var(--baseline) + var(--top) + 0.07em);
-  /* Every number ends up on one line, whatever the height of its letter. */
-  height: calc(0.92em - var(--top) - 0.07em);
+  /* Every number ends up on one line, whatever the height of its letter. The line is
+     as low as leaves the capital its own short leader, so the numbers stay well under
+     the name above. */
+  height: calc(0.86em - var(--top) - 0.07em);
   pointer-events: none;
 }
 
@@ -754,18 +930,6 @@ a:hover {
   );
 }
 
-/* Knockdown's letters are targets, hinged along the baseline. The eye is set above the
-   ground they fall on, so a letter on its back is still there to be seen, lying flat. */
-
-[data-word="knockdown"] .w {
-  perspective: 5em;
-  perspective-origin: 50% -1.15em;
-}
-
-[data-word="knockdown"] .ch {
-  transform-origin: 50% calc(100% - var(--baseline));
-}
-
 /* Beans, Boots & Blaze: a letter that hops lands in its dog's colour, and keeps it
    until the pointer has gone. */
 
@@ -794,21 +958,28 @@ a:hover {
    Less motion, forced colours, paper
    ------------------------------------------------------------------------------------ */
 
-/* Nothing moves, but the two names that carry colour still show it when touched. */
+/* Nothing moves, and what steps back or comes forward does so at once. The two names
+   that carry colour still show it when they, or their notes, are touched. */
 @media (prefers-reduced-motion: reduce) {
-  [data-word="graditar"] {
-    transition: none;
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
   }
 
-  [data-word="beans"]:is(:hover, :focus-visible) .w:nth-child(1) {
+  [data-word="graditar"] {
+    transition: none !important;
+  }
+
+  :is([data-word="beans"]:is(:hover, :focus-visible), .name[data-lit] [data-word="beans"]) .w:nth-child(1) {
     color: var(--beans);
   }
 
-  [data-word="beans"]:is(:hover, :focus-visible) .w:nth-child(2) {
+  :is([data-word="beans"]:is(:hover, :focus-visible), .name[data-lit] [data-word="beans"]) .w:nth-child(2) {
     color: var(--boots);
   }
 
-  [data-word="beans"]:is(:hover, :focus-visible) .w:nth-child(4) {
+  :is([data-word="beans"]:is(:hover, :focus-visible), .name[data-lit] [data-word="beans"]) .w:nth-child(4) {
     color: var(--blaze);
   }
 }
@@ -829,9 +1000,19 @@ a:hover {
 
 @media print {
   .masthead__nav,
+  .preview,
   [data-theme-toggle],
   [data-copy] {
     display: none;
+  }
+
+  .statement,
+  .names {
+    position: static;
+  }
+
+  .note {
+    break-inside: avoid;
   }
 }
 
@@ -844,7 +1025,6 @@ a:hover {
 }
 
 .lost {
-  padding-left: var(--rail);
   padding-block: clamp(4rem, 18vh, 12rem);
 }
 
@@ -854,6 +1034,10 @@ a:hover {
   font-weight: 500;
   line-height: var(--name-lh);
   letter-spacing: -0.032em;
+}
+
+.lost .lead > span + span {
+  color: var(--ink-2);
 }
 
 .lost .lead a {

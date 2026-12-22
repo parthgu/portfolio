@@ -1,11 +1,15 @@
+import { focus } from "./focus";
+import { preview } from "./preview";
 import { names } from "./words";
 
 /**
  * Everything the page does after it has loaded. None of it is needed to read the page:
- * without scripts the names are type, the theme follows the system, and the address
- * is a link.
+ * without scripts the names are type, a phrase in the opening is a link to its note,
+ * the theme follows the system, and the address is a link.
  */
 
+focus();
+preview();
 names();
 lights();
 copying();

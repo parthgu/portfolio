@@ -48,11 +48,14 @@ const jsonLd = {
     <meta name="twitter:card" content="summary_large_image" />
 
     {
-      /* The logo on trial, as the tab icon. It is an SVG only for now: once a logo is
-         settled it wants PNG copies as well, for the browsers and home screens that will
-         not take an SVG. */
+      /* The logo, as the tab icon. It is an SVG only for now: it wants PNG copies as
+         well, for the browsers and home screens that will not take an SVG.
+
+         Browsers keep a tab icon for a long time and do not look again while its address
+         is the same. The ?v= is there to change the address: raise it whenever the
+         drawing in public/favicon.svg changes. */
     }
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
     <meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#10100f" media="(prefers-color-scheme: dark)" />
 

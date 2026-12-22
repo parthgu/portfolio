@@ -1,6 +1,7 @@
 ---
 /**
- * A project's name, set big, linking to the project.
+ * A project's name, set big, linking to the project. The project opens in a new tab,
+ * so this page is still where it was left.
  *
  * It is sent as ordinary text, one span per word, so it reads and kerns properly with
  * no script at all. src/scripts/words then cuts it into letters and gives it the
@@ -19,4 +20,4 @@ const html = name
   .join(" ");
 ---
 
-<a class="word" href={href} data-word={id} set:html={html} />
+<a class="word" href={href} target="_blank" rel="noopener" data-word={id} set:html={html} />
