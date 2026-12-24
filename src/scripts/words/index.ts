@@ -1,6 +1,7 @@
 import { LIT, type Lit } from "../focus";
 import type { Act, Point } from "./act";
 import { beans } from "./beans";
+import { blumey } from "./blumey";
 import { facey } from "./facey";
 import { garage } from "./garage";
 import { graditar } from "./graditar";
@@ -21,6 +22,7 @@ import { notepal } from "./notepal";
 
 const acts: Record<string, (el: HTMLElement) => Act> = {
   notepal: (el) => notepal(cut(el)),
+  blumey: (el) => blumey(cut(el)),
   graditar,
   garage: (el) => garage(cut(el)),
   facey: (el) => facey(cut(el)),

@@ -93,6 +93,23 @@ export const projects: Project[] = [
   },
   {
     featured: true,
+    id: "blumey",
+    name: "Blumey",
+    href: "https://blumey.app",
+    when: "2026",
+    blurb: "A moving wallpaper for your Mac, grown from a word.",
+    made: "Swift, SwiftUI, Metal",
+    links: [
+      { label: "blumey.app", href: "https://blumey.app" },
+      { label: "GitHub", href: "https://github.com/parthgu/blumey" },
+    ],
+    shot: {
+      file: "blumey.jpg",
+      alt: "Blumey’s home page: a moving wallpaper for your mac, above a MacBook with a flowing gradient on its screen.",
+    },
+  },
+  {
+    featured: true,
     id: "graditar",
     name: "Graditar",
     href: "https://graditar.dev",

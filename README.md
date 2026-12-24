@@ -19,6 +19,7 @@ acts out the thing it names:
 | Name | What it does |
 | --- | --- |
 | NotePal | Sets itself a quiz. The vowels drop out, leaving blanks, and are filled back in. |
+| Blumey | Turns into the blue gel button from its own site, which is dressed as early Mac OS X. A glass bead stretches out where the name was, and the name shrinks to fit inside. It throbs, and darkens when it is pressed. |
 | Graditar | Grows its gradient from a seed: the point where the pointer first touched it, or the dot of the i when nothing is pointing at it. The gradient is Graditar's own, for the seed `graditar`. |
 | Garage | Comes apart into an exploded view, with a centre line through the parts and a numbered callout on each. |
 | Facey | Has an expression, and it follows the pointer: a smile below the name, a frown above it. |
@@ -126,7 +127,7 @@ contents, so a changed file is a new address.
   there are none.
 - With "reduce motion" on, nothing is cut into letters and nothing moves. Things still
   come forward and step back, at once instead of fading, and a project's picture
-  stands still beside its note instead of following the pointer. The two names that
+  stands still beside its note instead of following the pointer. The three names that
   carry colour still show it when touched.
 - By keyboard, Tab reaches every phrase, name and note, and each comes forward as it is
   reached. Escape lets go of one that was pinned with a tap. A click with a mouse pins
