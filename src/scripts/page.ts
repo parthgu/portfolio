@@ -1,5 +1,6 @@
 import { focus } from "./focus";
 import { preview } from "./preview";
+import { wallpaper } from "./wallpaper";
 import { names } from "./words";
 
 /**
@@ -10,6 +11,7 @@ import { names } from "./words";
 
 focus();
 preview();
+wallpaper();
 names();
 lights();
 copying();

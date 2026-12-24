@@ -19,7 +19,7 @@ acts out the thing it names:
 | Name | What it does |
 | --- | --- |
 | NotePal | Sets itself a quiz. The vowels drop out, leaving blanks, and are filled back in. |
-| Blumey | Turns into the blue gel button from its own site, which is dressed as early Mac OS X. A glass bead stretches out where the name was, and the name shrinks to fit inside. It throbs, and darkens when it is pressed. |
+| Blumey | Puts its wallpaper behind the page. The page opens around the name, soft at the edge and in waves, until the app's own picture for the word `blumey` fills the window, and closes over it again. |
 | Graditar | Grows its gradient from a seed: the point where the pointer first touched it, or the dot of the i when nothing is pointing at it. The gradient is Graditar's own, for the seed `graditar`. |
 | Garage | Comes apart into an exploded view, with a centre line through the parts and a numbered callout on each. |
 | Facey | Has an expression, and it follows the pointer: a smile below the name, a frown above it. |
@@ -116,6 +116,7 @@ contents, so a changed file is a new address.
 | `src/scripts/words/letters.ts` | Cuts a name into letters without losing its kerning. |
 | `src/scripts/words/motion.ts` | The one clock everything moves to, and the spring. |
 | `src/scripts/words/<name>.ts` | One file per behaviour. |
+| `src/scripts/wallpaper` | Blumey's wallpaper: the opening in the page (`index.ts`), and the picture itself, drawn with WebGL the way the app draws it. |
 | `src/scripts/page.ts` | The light switch in the footer, and "Copy the address". |
 | `scripts/card.mjs` | Draws the link preview. |
 
@@ -127,17 +128,19 @@ contents, so a changed file is a new address.
   there are none.
 - With "reduce motion" on, nothing is cut into letters and nothing moves. Things still
   come forward and step back, at once instead of fading, and a project's picture
-  stands still beside its note instead of following the pointer. The three names that
-  carry colour still show it when touched.
+  stands still beside its note instead of following the pointer. The two names that
+  carry colour still show it when touched, and Blumey's wallpaper is there at once and
+  stands still.
 - By keyboard, Tab reaches every phrase, name and note, and each comes forward as it is
   reached. Escape lets go of one that was pinned with a tap. A click with a mouse pins
   nothing.
 - It follows the system's light or dark setting. "Lights off" in the footer overrides
   it, and choosing what the system already has goes back to following it.
 - A screen reader hears each name as a name, not as a row of letters.
-- The whole page is one HTML file with its styles inside it, about 5 kB of script once
-  compressed, and the typeface. The pictures are not fetched until a mouse moves, so a
-  phone never loads them.
+- The whole page is one HTML file with its styles inside it, about 7 kB of script once
+  compressed, and the typeface. What draws Blumey's wallpaper is another 6 kB, fetched
+  once the page has loaded, and without WebGL Blumey comes forward as any other name
+  does. The pictures are not fetched until a mouse moves, so a phone never loads them.
 
 ## Built with
 

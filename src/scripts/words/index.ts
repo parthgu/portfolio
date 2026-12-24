@@ -22,7 +22,7 @@ import { notepal } from "./notepal";
 
 const acts: Record<string, (el: HTMLElement) => Act> = {
   notepal: (el) => notepal(cut(el)),
-  blumey: (el) => blumey(cut(el)),
+  blumey,
   graditar,
   garage: (el) => garage(cut(el)),
   facey: (el) => facey(cut(el)),

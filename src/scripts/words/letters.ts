@@ -65,7 +65,7 @@ export function cut(el: HTMLElement): Word {
       return span;
     });
 
-    const size = drawn(holder);
+    const size = parseFloat(getComputedStyle(holder).fontSize);
     spans.forEach((span, i) => {
       const advance = (lefts[i + 1] ?? right) - lefts[i]!;
       const kerning = advance - span.getBoundingClientRect().width;
@@ -88,15 +88,6 @@ export function cut(el: HTMLElement): Word {
 }
 
 /**
- * How big an em of a name is on the screen, in px. A name can be drawn smaller than it is
- * set: Blumey is, inside its button.
- */
-function drawn(holder: HTMLElement): number {
-  const { fontSize, scale } = getComputedStyle(holder);
-  return parseFloat(fontSize) * (parseFloat(scale) || 1);
-}
-
-/**
  * How far the baseline sits above the bottom of a name's line, in em.
  *
  * The stylesheet has a figure for this, worked out from the typeface, and it is right
@@ -113,7 +104,7 @@ export function baseline(holder: HTMLElement): number {
   const floor = holder.getBoundingClientRect().bottom - parseFloat(style.paddingBottom);
   const height = floor - probe.getBoundingClientRect().bottom;
   probe.remove();
-  return height / drawn(holder);
+  return height / parseFloat(style.fontSize);
 }
 
 /** Record where every letter sits. Only meaningful while the letters are at rest. */
