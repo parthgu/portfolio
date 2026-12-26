@@ -104,7 +104,8 @@ export function baseline(holder: HTMLElement): number {
   const floor = holder.getBoundingClientRect().bottom - parseFloat(style.paddingBottom);
   const height = floor - probe.getBoundingClientRect().bottom;
   probe.remove();
-  return height / parseFloat(style.fontSize);
+  // A name can be drawn smaller than it is set: Throwback UI is, inside its button.
+  return height / (parseFloat(style.fontSize) * (parseFloat(style.scale) || 1));
 }
 
 /** Record where every letter sits. Only meaningful while the letters are at rest. */

@@ -19,6 +19,7 @@ acts out the thing it names:
 | Name | What it does |
 | --- | --- |
 | NotePal | Sets itself a quiz. The vowels drop out, leaving blanks, and are filled back in. |
+| Throwback UI | Turns into the blue button from its site's headline, as if it were made of jelly. A blob of gel swells out of the middle of the name and wobbles, the letters bounce with it and change into the site's typeface, and the name shrinks to fit inside. |
 | Blumey | Puts its wallpaper behind the page. The page opens around the name, soft at the edge and in waves, until the app's own picture for the word `indigo` fills the window, and closes over it again. |
 | Graditar | Grows its gradient from a seed: the point where the pointer first touched it, or the dot of the i when nothing is pointing at it. The gradient is Graditar's own, for the seed `graditar`. |
 | Garage | Comes apart into an exploded view, with a centre line through the parts and a numbered callout on each. |
@@ -73,7 +74,7 @@ pointer: a 16:9 file in `src/assets/shots`, about 1440px wide, with a line sayin
 it shows. A project with no picture simply has none.
 
 To set a project's name big as well, give it `featured: true`. Keep the big ones to
-about six. They are meant to fit on one screen together, and a behaviour is written by
+about seven. They are meant to fit on one screen together, and a behaviour is written by
 hand:
 
 1. Write `src/scripts/words/<id>.ts` returning an `Act` (see
@@ -86,7 +87,9 @@ A featured project with no behaviour is simply set big, in type. To retire a big
 take `featured` off and only its note is left, with nothing else to change.
 
 The big names are sized so the longest fits its column on one line. A name longer than
-"Beans, Boots & Blaze" will wrap, or `--display` in `global.css` can come down.
+"Beans, Boots & Blaze" will wrap, or `--display` in `global.css` can come down. On a phone
+that one wraps, and the size is what lets "Throwback UI" have a line to itself: its space
+is one a line cannot break at, because a button has to be in one piece.
 
 ## Putting it online
 
@@ -129,8 +132,8 @@ contents, so a changed file is a new address.
 - With "reduce motion" on, nothing is cut into letters and nothing moves. Things still
   come forward and step back, at once instead of fading, and a project's picture
   stands still beside its note instead of following the pointer. The two names that
-  carry colour still show it when touched, and Blumey's wallpaper is there at once and
-  stands still.
+  carry colour still show it when touched, Throwback UI is a button at once, and Blumey's
+  wallpaper is there at once and stands still.
 - By keyboard, Tab reaches every phrase, name and note, and each comes forward as it is
   reached. A mouse left lying on the page does not count until it is used again. Escape
   lets go of one that was pinned with a tap. A click with a mouse pins nothing.
@@ -156,7 +159,9 @@ for the browser tab. Changing the logo means changing those two files, and raisi
 one. The link preview does not carry it yet.
 
 Set in [Newsreader](https://github.com/productiontype/Newsreader) by Production Type,
-under the SIL Open Font License 1.1. The licence is next to the font files in
-`src/assets/fonts`.
+under the SIL Open Font License 1.1. The name of Throwback UI turns into
+[Figtree](https://github.com/erikdkennedy/figtree), its site's typeface, under the same
+licence. That file has only the letters in the name, at one weight, so it is about 1 kB. The
+licences are next to the font files in `src/assets/fonts`.
 
 The code is under the [MIT licence](LICENSE).

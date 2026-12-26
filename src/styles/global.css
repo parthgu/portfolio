@@ -1,8 +1,8 @@
 /* ------------------------------------------------------------------------------------
    Paper and ink.
 
-   The page is one typeface in two colours. The only other colours are the ones the
-   projects bring with them, and they stay out of sight until a project is touched.
+   The page is one typeface in two colours. The only others are the ones the projects bring
+   with them, and they stay out of sight until a project is touched.
    ------------------------------------------------------------------------------------ */
 
 :root {
@@ -30,9 +30,10 @@
 
   --gutter: clamp(1.25rem, 4.6vw, 4.5rem);
 
-  /* The big names. On a phone the longest one wraps; from here up it is sized again,
-     further down this file, so that it fits its column on one line. */
-  --display: clamp(3rem, 15.2vw, 5.5rem);
+  /* The big names. On a phone the longest one wraps, and they are as large as lets
+     "Throwback UI" have one line to itself. From here up they are sized again, further down
+     this file, so that the longest fits its column on one line as well. */
+  --display: clamp(2.75rem, 14.2vw, 5.5rem);
   --lead: clamp(1.5rem, 1rem + 1.9vw, 2.75rem);
   --small: clamp(0.9375rem, 0.9rem + 0.12vw, 1.0625rem);
   --note: 0.9375rem;
@@ -369,6 +370,8 @@ main {
   -webkit-tap-highlight-color: transparent;
   /* Reached by keyboard, a name is brought well into view, with room to perform. */
   scroll-margin-block: 22vh;
+  /* The one that wraps on a phone does not leave its "&" at the end of a line. */
+  text-wrap: balance;
 }
 
 .word .w {
@@ -761,7 +764,7 @@ main {
 }
 
 /* The names stay in view as well, on a screen tall enough to hold all of them. */
-@media (min-width: 62rem) and (min-height: 44rem) {
+@media (min-width: 62rem) and (min-height: 45rem) {
   .names {
     position: sticky;
     top: 2rem;
@@ -839,6 +842,161 @@ main {
     opacity 0.2s,
     transform 0.45s var(--ease-spring),
     color 0s;
+}
+
+/* Throwback UI turns into the blue button from its own headline, as if it were made of jelly:
+   a blob of gel swells out of the middle of the name and wobbles until it is still, and the
+   name shrinks to fit inside, in the typeface of the library. The script moves it. The colours
+   are the ones on throwbackui.com, and it is as bright by night as it is by day. */
+
+[data-word="throwback"] {
+  /* How far open the button is, from a blob at 0 to as long as the name was at 1, how much
+     of it can be seen, and how much taller or flatter than it should be it is just now. */
+  --open: 0;
+  --shown: 0;
+  --swell: 1;
+  /* How far the name has shrunk, from 0 to 1. */
+  --shrunk: 0;
+
+  --tall: 1.08em;
+
+  /* Halfway up the capitals, from the bottom of the name's box. The button is centred on it
+     and the name shrinks towards it, which keeps the button halfway between the names above
+     and below. */
+  --middle: calc(0.11em + var(--baseline) + 0.35em);
+
+  isolation: isolate;
+  transition: scale 0.12s;
+}
+
+[data-word="throwback"]::before,
+[data-word="throwback"]::after {
+  content: "";
+  position: absolute;
+  /* The middle of the ink. The name's box stops short of its last letter by the tracking. */
+  left: calc(50% + 0.015em);
+  translate: -50% 0;
+  border-radius: 9em;
+  opacity: var(--shown);
+  pointer-events: none;
+}
+
+[data-word="throwback"]::before {
+  --high: calc(var(--tall) * var(--swell));
+  z-index: -2;
+  bottom: calc(var(--middle) - var(--high) / 2);
+  width: calc(0.5em + (100% - 0.53em) * var(--open));
+  height: var(--high);
+  border: max(1px, 0.016em) solid #1f3a93;
+  background: linear-gradient(#e6f0ff, #a9ccff 46%, #74aefd 82%, #a2dafb);
+  box-shadow:
+    0 1px 2px rgb(24 32 48 / 0.08),
+    0 6px 16px rgb(24 32 48 / 0.12),
+    inset 0 -0.017em 0.017em rgb(214 246 255 / 0.6),
+    inset 0 -0.14em 0.14em -0.077em rgb(12 88 214 / 0.2);
+  transition: filter 0.12s;
+}
+
+/* The highlight along the top. It keeps its distance from the edge, whatever shape the gel is in. */
+[data-word="throwback"]::after {
+  --high: calc(var(--tall) * var(--swell));
+  z-index: -1;
+  bottom: calc(var(--middle) + var(--high) / 6 - 0.045em);
+  width: calc((100% - 0.59em) * var(--open));
+  height: calc(var(--high) / 3);
+  background: linear-gradient(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.1));
+}
+
+/* All of the button can be pressed, not only the letters on it. */
+[data-word="throwback"]:focus-visible::before,
+.name[data-lit] [data-word="throwback"]::before {
+  pointer-events: auto;
+}
+
+[data-word="throwback"] .w {
+  scale: calc(1 - 0.14 * var(--shrunk));
+  /* Half the tracking to the right, for the middle of the ink. */
+  transform-origin: calc(50% + 0.016em) calc(100% + 0.11em - var(--middle));
+  /* It is the name's box that is pointed at. A letter that bounced up into the line above
+     would catch the pointer there, and open the button again. */
+  pointer-events: none;
+}
+
+/* Each letter is there twice, one on top of the other: in the typeface of the page, and in
+   the library's. The script says where it is and how far it has changed. */
+[data-word="throwback"] .ch {
+  translate: var(--dx, 0em) var(--dy, 0em);
+}
+
+[data-word="throwback"] .g {
+  opacity: calc(1 - var(--changed, 0));
+}
+
+[data-word="throwback"] .ch::after {
+  content: attr(data-char);
+  /* It sits on the same baseline and takes up no room, centred on the letter before it. */
+  display: inline-block;
+  position: relative;
+  left: -50%;
+  width: 2em;
+  margin-inline: -1em;
+  line-height: 0;
+  text-align: center;
+  color: #0b1430;
+  font-family: var(--font-figtree);
+  letter-spacing: -0.035em;
+  opacity: var(--changed, 0);
+}
+
+/* Where the name is not cut into letters, nothing wobbles: it is simply a button, at once. */
+[data-word="throwback"]:not(:has(.ch)):is(:focus-visible, :active, .name[data-lit] *) {
+  --open: 1;
+  --shown: 1;
+  --shrunk: 1;
+}
+
+[data-word="throwback"] .w:not(:has(.ch)) {
+  -webkit-text-fill-color: color-mix(in srgb, currentColor calc((1 - var(--shrunk)) * 100%), transparent);
+
+  &::after {
+    content: "Throwback\a0UI";
+    /* Not to be read out a second time. */
+    content: "Throwback\a0UI" / "";
+    position: absolute;
+    inset-inline: 0.038em -0.038em;
+    /* Figtree's baseline is this far above the bottom of a line this tall. */
+    bottom: calc(var(--baseline) - 0.1em);
+    text-align: center;
+    color: #0b1430;
+    -webkit-text-fill-color: currentColor;
+    font-family: var(--font-figtree);
+    letter-spacing: -0.035em;
+    opacity: var(--shrunk);
+  }
+}
+
+/* Pressed, it gives a little and the colour deepens, as the buttons on the site do. */
+[data-word="throwback"]:active {
+  scale: 0.985;
+
+  &::before {
+    filter: brightness(0.97) saturate(1.35);
+  }
+
+  /* Dimming alone would turn the highlight grey. */
+  &::after {
+    opacity: calc(0.55 * var(--shown));
+  }
+}
+
+/* The ring goes round the button, not the word. */
+[data-word="throwback"]:focus-visible {
+  outline: none;
+
+  &::before {
+    outline: max(2px, 0.02em) solid var(--ink);
+    outline-offset: max(2px, 0.03em);
+  }
 }
 
 /* Graditar grows its gradient from a seed: the point the pointer first touched, or the
@@ -1031,8 +1189,8 @@ main {
    Less motion, forced colours, paper
    ------------------------------------------------------------------------------------ */
 
-/* Nothing moves, and what steps back or comes forward does so at once. The three names
-   that carry colour still show it when they, or their notes, are touched. */
+/* Nothing moves, and what steps back or comes forward does so at once. The names that carry
+   colour still show it when they, or their notes, are touched. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1057,8 +1215,8 @@ main {
   }
 }
 
-/* A system palette paints no backgrounds, so the gradient name goes back to plain type and
-   there is no wallpaper. */
+/* A system palette paints no backgrounds, so the gradient name and the button go back to
+   plain type and there is no wallpaper. */
 @media (forced-colors: active) {
   .wallpaper {
     display: none;
@@ -1067,6 +1225,20 @@ main {
   [data-word="graditar"] .w {
     background: none;
     -webkit-text-fill-color: currentColor;
+  }
+
+  [data-word="throwback"] {
+    --shown: 0 !important;
+    --shrunk: 0 !important;
+  }
+
+  [data-word="throwback"] .ch {
+    --changed: 0 !important;
+    translate: none;
+  }
+
+  [data-word="throwback"]:focus-visible {
+    outline: max(2px, 0.02em) solid;
   }
 }
 

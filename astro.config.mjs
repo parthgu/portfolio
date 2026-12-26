@@ -11,7 +11,7 @@ export default defineConfig({
   // The toolbar sits over the bottom of the page, which is where the footer is.
   devToolbar: { enabled: false },
 
-  // The whole site is set in one family. Both files carry the optical-size axis as
+  // The whole site is set in one family, Newsreader. Both files carry the optical-size axis as
   // well as weight, which is what makes the big names sharp and the small text sturdy.
   fonts: [
     {
@@ -30,6 +30,23 @@ export default defineConfig({
             weight: "200 800",
             style: "italic",
             src: ["./src/assets/fonts/Newsreader-italic.woff2"],
+          },
+        ],
+      },
+    },
+    // Throwback UI's own typeface, for its name and nothing else, so the file has only the
+    // letters in that name.
+    {
+      provider: fontProviders.local(),
+      name: "Figtree",
+      cssVariable: "--font-figtree",
+      fallbacks: ["sans-serif"],
+      options: {
+        variants: [
+          {
+            weight: "500",
+            style: "normal",
+            src: ["./src/assets/fonts/Figtree-throwback.woff2"],
           },
         ],
       },

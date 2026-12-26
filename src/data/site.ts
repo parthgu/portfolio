@@ -46,7 +46,7 @@ export const intro = {
  * only the first four fields here.
  *
  * A few are `featured` as well. Their names are set big beside the list, and each acts
- * out the thing it names. Keep that to about six: the big names are meant to fit on one
+ * out the thing it names. Keep that to about seven: the big names are meant to fit on one
  * screen, and a behaviour has to be written by hand.
  */
 export interface Project {
@@ -89,6 +89,25 @@ export const projects: Project[] = [
     shot: {
       file: "notepal.jpg",
       alt: "NotePal’s home page: The notebook that studies with you.",
+    },
+  },
+  {
+    featured: true,
+    id: "throwback",
+    // The space is one a line cannot break at. The name turns into a button, which has to be in one piece.
+    name: "Throwback\u00a0UI",
+    href: "https://throwbackui.com",
+    when: "2026",
+    blurb: "Retro-style React components, from npm or the shadcn CLI.",
+    made: "TypeScript, Base UI, Tailwind CSS",
+    links: [
+      { label: "throwbackui.com", href: "https://throwbackui.com" },
+      { label: "GitHub", href: "https://github.com/parthgu/throwbackui" },
+      { label: "npm", href: "https://www.npmjs.com/package/@throwbackui/react" },
+    ],
+    shot: {
+      file: "throwback.jpg",
+      alt: "Throwback UI’s home page: Retro-style React components, with the last word on a glossy blue button.",
     },
   },
   {

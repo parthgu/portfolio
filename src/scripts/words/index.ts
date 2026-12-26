@@ -7,6 +7,7 @@ import { garage } from "./garage";
 import { graditar } from "./graditar";
 import { cut } from "./letters";
 import { notepal } from "./notepal";
+import { throwback } from "./throwback";
 
 /**
  * Brings the project names to life.
@@ -22,6 +23,7 @@ import { notepal } from "./notepal";
 
 const acts: Record<string, (el: HTMLElement) => Act> = {
   notepal: (el) => notepal(cut(el)),
+  throwback: (el) => throwback(cut(el)),
   blumey,
   graditar,
   garage: (el) => garage(cut(el)),

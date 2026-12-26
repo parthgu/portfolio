@@ -50,8 +50,8 @@ export class Spring {
   to = 0;
 
   constructor(
-    private stiffness = 180,
-    private damping = 22,
+    public stiffness = 180,
+    public damping = 22,
   ) {}
 
   step(dt: number) {
