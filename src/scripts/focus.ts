@@ -8,6 +8,8 @@
  * it; another tap or Escape lets go. A click with a mouse pins nothing: the pointer is
  * already on the thing, and it should let go when the pointer leaves.
  *
+ * The mouse and the keyboard take turns: whichever was used last decides what is forward.
+ *
  * This file only sets attributes, which global.css styles: `data-focus` on <html> while
  * something is forward, and `data-lit` on the things that are.
  *
@@ -25,6 +27,19 @@ export interface Lit {
 }
 
 export const LIT = "lit";
+
+/** How far the mouse has to go to count as used again, in px. Any less and it was only knocked. */
+const KNOCK = 4;
+
+/** Whether the keyboard was used last. */
+let keys = false;
+
+/**
+ * Whether this is a mouse that is only lying there while the keyboard is used. Tab scrolls the
+ * page to what it lands on, and a browser reports whatever that slides under the mouse as if
+ * the mouse had gone to it. Nobody pointed at it, so it does not count.
+ */
+export const idle = (event: PointerEvent) => keys && event.pointerType === "mouse";
 
 export function focus() {
   const root = document.documentElement;
@@ -72,19 +87,49 @@ export function focus() {
 
   document.addEventListener("pointerover", (event) => {
     // Touch has no hover; a tap is handled as a click below.
-    if (event.pointerType !== "mouse") return;
+    if (event.pointerType !== "mouse" || keys) return;
     hovered = holder(event.target);
     render();
   });
 
   root.addEventListener("pointerleave", () => {
+    if (keys) return;
     hovered = null;
     render();
   });
 
+  /** The mouse is used again, so what it is on counts, even if it was the page that put it there. */
+  const wake = (event: MouseEvent) => {
+    if (!keys) return;
+    keys = false;
+    hovered = holder(event.target);
+    render();
+  };
+
+  /** Where on the screen the mouse was when it was last used. */
+  let lay: { x: number; y: number } | null = null;
+
+  // Heard before anything else on the page hears of the mouse, so that by then a big name can
+  // tell whether it is in use (see words/index.ts).
+  const early = { capture: true, passive: true };
+  document.addEventListener(
+    "pointermove",
+    (event) => {
+      if (event.pointerType !== "mouse") return;
+      const { screenX: x, screenY: y } = event;
+      lay ??= { x, y };
+      if (keys && Math.hypot(x - lay.x, y - lay.y) < KNOCK) return;
+      lay = { x, y };
+      wake(event);
+    },
+    early,
+  );
+  document.addEventListener("wheel", wake, early);
+
   document.addEventListener("focusin", (event) => {
     const target = event.target;
     if (target instanceof Element && target.matches(":focus-visible")) {
+      keys = true;
       hovered = holder(target);
       render();
     }

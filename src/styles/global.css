@@ -595,8 +595,8 @@ main {
   opacity: 1;
 }
 
-/* Whatever the keyboard is on never steps back, even when a pointer left resting
-   somewhere else on the page has brought another thing forward. */
+/* Whatever the keyboard is on never steps back, even once the mouse has been used again
+   and has brought another thing forward. */
 :root[data-focus] :is(.note, .name, .links li):has(:focus-visible) {
   opacity: 1;
 }

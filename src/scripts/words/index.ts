@@ -1,4 +1,4 @@
-import { LIT, type Lit } from "../focus";
+import { LIT, type Lit, idle } from "../focus";
 import type { Act, Point } from "./act";
 import { beans } from "./beans";
 import { blumey } from "./blumey";
@@ -46,15 +46,18 @@ interface Name {
   /** The name's line in the list of names. The pointer counts as on the name anywhere in it. */
   row: HTMLElement;
   act: Act;
-  /** The pointer is on it, so it is already performing for someone. */
+  /** The pointer is on it. A mouse that is only lying there does not count. */
   inside: boolean;
   /** Its note is what is forward, so it performs until that lets go. */
   held: boolean;
   /** Waiting in line for its first-sight performance. */
   queued: boolean;
-  /** When it last performed, by the pointer or on its own. Zero if it never has. */
+  /** When it last performed, for someone or on its own. Zero if it never has. */
   performed: number;
 }
+
+/** The pointer or the keyboard is on it, so it is already performing for someone. */
+const busy = (name: Name) => name.inside || name.el.matches(":focus-visible");
 
 export async function names() {
   // Asked for less motion, the names stay as type. Graditar still colours, without growing.
@@ -98,7 +101,6 @@ export async function names() {
  * and the keyboard are already looked after in `listen`.
  */
 function cited(live: Map<Element, Name>) {
-  const busy = (name: Name) => name.inside || name.el.matches(":focus-visible");
   let holding: Name | null = null;
 
   document.addEventListener(LIT, (event) => {
@@ -151,7 +153,7 @@ function firstSight(live: Map<Element, Name>) {
     name.queued = false;
     // A quick scroll can carry a name off screen before its turn. It keeps its turn
     // for when it comes back.
-    if (name.inside || name.held || !inView(name.el)) return next();
+    if (busy(name) || name.held || !inView(name.el)) return next();
     name.performed = performance.now();
     name.act.show();
     window.setTimeout(next, BETWEEN);
@@ -163,7 +165,7 @@ function firstSight(live: Map<Element, Name>) {
         const name = live.get(entry.target);
         if (!name || name.queued || entry.intersectionRatio < IN_VIEW) continue;
         if (name.performed) {
-          // With a mouse, once is enough, whether it was this or the pointer that did it.
+          // With a mouse, once is enough, whether that was for someone or on its own.
           if (!touch) sight.unobserve(name.el);
           if (!touch || performance.now() - name.performed < REST) continue;
         }
@@ -201,16 +203,23 @@ function listen(name: Name) {
     return { from, speed: distance / ((event.timeStamp - from.t) / 1000) };
   };
 
-  surface.addEventListener("pointerenter", (event) => {
-    if (event.pointerType === "touch") return;
+  const arrive = (event: PointerEvent) => {
     name.inside = true;
     name.performed = performance.now();
     last = null;
     act.enter?.(point(event.clientX, event.clientY, track(event).speed));
+  };
+
+  surface.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "touch" || idle(event)) return;
+    arrive(event);
   });
 
   surface.addEventListener("pointermove", (event) => {
-    if (event.pointerType === "touch" || !name.inside || !act.move) return;
+    if (event.pointerType === "touch" || idle(event)) return;
+    // The name slid under the mouse while that was lying there, and now it is used again.
+    if (!name.inside) return arrive(event);
+    if (!act.move) return;
     const { from, speed } = track(event);
     // A quick sweep can jump several letters between two events. Fill in the path, so
     // nothing the pointer crossed is missed.
@@ -227,14 +236,18 @@ function listen(name: Name) {
   });
 
   surface.addEventListener("pointerleave", (event) => {
-    if (event.pointerType === "touch") return;
+    if (event.pointerType === "touch" || !name.inside) return;
     name.inside = false;
     if (!name.held) act.leave?.();
   });
 
-  // The keyboard gets the same show the pointer does.
+  // The keyboard gets the same show the pointer does, and takes the name over from a mouse
+  // that was left lying on it.
   el.addEventListener("focus", () => {
-    if (!name.inside && !name.held && el.matches(":focus-visible")) act.enter?.(null);
+    if (!el.matches(":focus-visible")) return;
+    name.inside = false;
+    name.performed = performance.now();
+    if (!name.held) act.enter?.(null);
   });
   el.addEventListener("blur", () => {
     if (!name.inside && !name.held) act.leave?.();

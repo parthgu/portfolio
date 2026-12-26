@@ -132,8 +132,8 @@ contents, so a changed file is a new address.
   carry colour still show it when touched, and Blumey's wallpaper is there at once and
   stands still.
 - By keyboard, Tab reaches every phrase, name and note, and each comes forward as it is
-  reached. Escape lets go of one that was pinned with a tap. A click with a mouse pins
-  nothing.
+  reached. A mouse left lying on the page does not count until it is used again. Escape
+  lets go of one that was pinned with a tap. A click with a mouse pins nothing.
 - It follows the system's light or dark setting. "Lights off" in the footer overrides
   it, and choosing what the system already has goes back to following it.
 - A screen reader hears each name as a name, not as a row of letters.
