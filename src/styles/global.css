@@ -609,9 +609,9 @@ main {
    The wallpaper.
 
    While Blumey is forward its wallpaper is behind the page, which opens around the name
-   to show it (src/scripts/wallpaper draws it). It is as bright by night as it is by day,
-   so the ink on it is dark in both, and each part of the page changes its ink as the edge
-   of the opening passes.
+   to show it (src/scripts/wallpaper draws it). It is the same by night as it is by day, and
+   so is the ink on it, which is white. Each part of the page changes its ink as the edge of
+   the opening passes.
    ------------------------------------------------------------------------------------ */
 
 .wallpaper {
@@ -625,22 +625,37 @@ main {
   pointer-events: none;
 }
 
-/* The edge goes by quickly, so the ink is quick to follow it. */
+/* The edge goes by quickly, so the ink is quick to follow it. When the pointer leaves, the
+   wallpaper is gone too soon for that, and the ink changes back at once. */
 :root[data-wallpaper] {
   --ink-change: 110ms linear;
 }
 
+:root[data-wallpaper="left"] {
+  --ink-change: 0s;
+}
+
 [data-inked] {
-  --paper: #fbfbf8;
-  --ink: #0c0c14;
+  --paper: #0c0c14;
+  --ink: #fff;
   --ink-2: var(--ink);
-  --ink-3: rgb(12 12 20 / 0.6);
-  --rule: rgb(12 12 20 / 0.24);
-  --faint: rgb(12 12 20 / 0.26);
+  --ink-3: rgb(255 255 255 / 0.7);
+  --rule: rgb(255 255 255 / 0.34);
+  --faint: rgb(255 255 255 / 0.38);
 }
 
 :where([data-inked]) {
   color: var(--ink);
+}
+
+/* Faint white shows less than faint black, so what steps back does not go as far. */
+:root[data-focus] .note:where([data-inked]),
+:root[data-focus] .links li:where([data-inked]) {
+  opacity: 0.36;
+}
+
+:root[data-focus] .name:where([data-inked]) {
+  opacity: 0.28;
 }
 
 :root[data-wallpaper] :is(.masthead, .name, .note, .links li, .footer) {

@@ -19,8 +19,9 @@ let frame = 0;
 let last = 0;
 
 function tick(now: number) {
-  // A tab that was in the background comes back with one enormous frame. Cap it.
-  const elapsed = Math.min((now - last) / 1000, 0.05);
+  // A tab that was in the background comes back with one enormous frame. Cap it. And a frame
+  // can be dated before the moment it was asked for, but time does not run backwards.
+  const elapsed = clamp((now - last) / 1000, 0, 0.05);
   last = now;
   const slices = Math.max(1, Math.round(elapsed / SLICE));
   const dt = elapsed / slices;

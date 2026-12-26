@@ -6,7 +6,7 @@ import type { View } from "./view";
  * Blumey's wallpaper, behind the page.
  *
  * Blumey is a moving wallpaper grown from a word. While its name or its note is forward,
- * this page has one too: the app's own picture for the word "blumey". The page opens around
+ * this page has one too: the app's own picture for the word "indigo". The page opens around
  * the name until all of it shows, and closes over it again when it is let go.
  *
  * It has to look as if it was there all along. So the picture is as big as the window and in
@@ -19,16 +19,23 @@ import type { View } from "./view";
 
 /** The project it belongs to, and the word it is grown from. */
 const BLUMEY = "blumey";
+const WORD = "indigo";
 
 /**
  * The moment the picture starts from, in seconds since 1970. At some moments it is all one
  * colour around the name, and opening the page onto that looks like a blob that swells.
  * From this one on there are several, wherever in the window the name is.
  */
-const MOMENT = 1811315376;
+const MOMENT = 1811326431;
 
 /** The name lets go of the opening little by little, over this many seconds. */
 const LET_GO = 0.32;
+
+/** On a hover it all goes this many times as fast. The preview, which nobody asked for, takes its time. */
+const BRISK = 1.25;
+
+/** Once the pointer has left, the whole of the wallpaper is gone in this many seconds. */
+const GONE = 0.21;
 
 /** How far the waves in its edge go at first, and how far once it has settled. */
 const WAVES = 0.55;
@@ -42,7 +49,7 @@ const SOFTER = 2.6;
 const GLIMPSE = 1.3;
 const GLIMPSED = 1900;
 
-/** Everything on the page with an ink of its own. On the wallpaper that ink is dark. */
+/** Everything on the page with an ink of its own. On the wallpaper that ink is white. */
 const PARTS = ".masthead, .statement, .name, .note, .links li, .footer";
 
 let show = () => {};
@@ -75,6 +82,8 @@ export function wallpaper() {
   let aim = 0;
   let from = 0;
   let free = 0;
+  /** Whether it is closing because it was left, and not because the preview is over. */
+  let left = false;
   /** Seconds it has been showing for. They stop when it is put away, so the picture is where it was left. */
   let clock = 0;
   const timers = new Timers();
@@ -83,11 +92,19 @@ export function wallpaper() {
   const mover: Mover = {
     step(dt) {
       clock += dt;
+      if (left) {
+        // It is off at full speed, and still quick by the name, so that the last of it does not
+        // linger there. From the corners of the window this takes as long as GONE says.
+        open.v = (-1.16 * (open.x + 0.4)) / GONE;
+        open.x += open.v * dt;
+        return;
+      }
+      // Nobody asked for the preview, so it opens slower than the rest goes.
+      const pace = wanted === "a little" ? 1 : BRISK;
       // Held by the name at first, then a rush, and then slower and slower as it spreads.
-      free = Math.min(free + dt / LET_GO, 1);
+      free = Math.min(free + (dt * pace) / LET_GO, 1);
       open.to = from + (aim - from) * (free * free * (3 - 2 * free)) ** 2;
-      // It closes quicker than it opens.
-      open.step(wanted === "none" ? dt * 1.3 : dt);
+      open.step(dt * pace);
     },
     paint() {
       if (wanted === "none" && open.x <= 0) {
@@ -117,19 +134,19 @@ export function wallpaper() {
       y: clamp(box.bottom - 0.68 * em, 0, tall),
       half: box.width / 2 - 0.3 * em,
     };
-    /** From that line to a point, and to the furthest corner of a box. */
+    /** From that line to a point. */
     const to = (x: number, y: number) => Math.hypot(Math.max(Math.abs(x - name.x) - name.half, 0), y - name.y);
-    const across = (l: number, t: number, r: number, b: number) => Math.max(to(l, t), to(r, t), to(l, b), to(r, b));
 
     // Even the deepest wave has to get past the furthest corner, with all of its soft edge.
-    const full = (across(0, 0, wide, tall) + SOFTER * em) * Math.exp(SETTLED);
-    return { wide, tall, em, name, to, across, full };
+    const corner = Math.max(to(0, 0), to(wide, 0), to(0, tall), to(wide, tall));
+    const full = (corner + SOFTER * em) * Math.exp(SETTLED);
+    return { wide, tall, em, name, to, full };
   }
 
   function draw() {
-    const { wide, tall, em, name, to, across, full } = measure();
+    const { wide, tall, em, name, to, full } = measure();
     canvas.hidden = false;
-    root.dataset.wallpaper = "";
+    root.dataset.wallpaper = left ? "left" : "";
 
     const x = clamp(open.x, 0, 1);
     const reach = x * full;
@@ -139,19 +156,20 @@ export function wallpaper() {
     const edge = (SOFT + (SOFTER - SOFT) * x) * em;
     view!.draw({ time: MOMENT + clock, clock, name: { ...name, half }, em, reach, waves, edge, whole: x === 1 });
 
-    // The parts of the page that are open by now. Light ink on the wallpaper can be read, and
-    // dark ink on a dark page cannot, so a part changes late on the way out, once a slow wave
-    // has got to the middle of it. On the way back it changes early, before its far side is
-    // left, and a moment ahead, because an ink takes a moment to change.
-    const closing = open.v < 0;
-    const front = reach * Math.exp(-waves / 2) - edge / 2 + (closing ? open.v * full * 0.06 : 0);
+    // The parts of the page that are open by now. The page's own ink can be read on the
+    // wallpaper, and white ink cannot on a light page, so a part changes late, once a slow wave
+    // has got to the middle of it. When the preview closes, the name changes back a moment
+    // ahead, because an ink takes a moment to change. When the wallpaper is left there is no
+    // time for any of that, and everything changes back at once.
+    const front = reach * Math.exp(-waves / 2) - edge / 2 + Math.min(open.v, 0) * full * 0.06;
     const inked = parts.map((part) => {
+      if (left) return false;
       // The name has to wait until its capitals are covered.
       if (part.contains(word)) return front > 0.35 * em;
       const box = (part.querySelector(".word") ?? part).getBoundingClientRect();
       const [l, r] = [clamp(box.left, 0, wide), clamp(box.right, 0, wide)];
       const [t, b] = [clamp(box.top, 0, tall), clamp(box.bottom, 0, tall)];
-      return (closing ? across(l, t, r, b) : to((l + r) / 2, (t + b) / 2)) < front;
+      return to((l + r) / 2, (t + b) / 2) < front;
     });
     parts.forEach((part, i) => part.toggleAttribute("data-inked", inked[i]));
   }
@@ -165,19 +183,22 @@ export function wallpaper() {
     for (const part of parts) part.removeAttribute("data-inked");
   }
 
-  function want(next: typeof wanted) {
+  /** `over` is for the end of the preview, when nobody has left. */
+  function want(next: typeof wanted, over = false) {
     timers.clear();
-    // Going from the name to its note changes nothing.
-    if (next === wanted && !canvas.hidden) return;
+    const was = wanted;
     wanted = next;
-    if (!view || (next === "none" && canvas.hidden)) return;
+    left = next === "none" && !over;
+    // Going from the name to its note changes nothing, and what is closed or closing stays so.
+    if (!view || (next === was && (next === "none" || !canvas.hidden))) return;
     const { em, full } = measure();
     const little = (GLIMPSE * em) / full;
     // Both ways it aims a little past the end, so that it does not take forever to get there.
     aim = next === "all" ? 1.04 : next === "a little" ? little : -0.05;
-    // Nothing holds it when it closes, and it closes from the edge of the window, not from out of sight.
+    // Nothing holds it when it closes. By 0.88 its edge is still past the corners of the window,
+    // so when it is left it sets off from there, and not from out of sight.
     free = next === "none" ? 1 : 0;
-    open.x = Math.min(open.x, 1);
+    open.x = Math.min(open.x, left ? 0.88 : 1);
     from = next === "all" ? Math.max(open.x, little) : open.x;
     if (still) open.x = from = Math.max(aim, 0);
     move(mover);
@@ -191,13 +212,13 @@ export function wallpaper() {
     // Not while something is forward, whether that is Blumey or anything else.
     if (root.dataset.focus) return;
     want("a little");
-    if (view) timers.after(GLIMPSED, () => want("none"));
+    if (view) timers.after(GLIMPSED, () => want("none", true));
   };
 
   const load = async () => {
     try {
       const { View } = await import("./view");
-      view = new View(canvas, BLUMEY);
+      view = new View(canvas, WORD);
     } catch {
       // No WebGL, or no connection.
       return;

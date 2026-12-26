@@ -19,7 +19,7 @@ acts out the thing it names:
 | Name | What it does |
 | --- | --- |
 | NotePal | Sets itself a quiz. The vowels drop out, leaving blanks, and are filled back in. |
-| Blumey | Puts its wallpaper behind the page. The page opens around the name, soft at the edge and in waves, until the app's own picture for the word `blumey` fills the window, and closes over it again. |
+| Blumey | Puts its wallpaper behind the page. The page opens around the name, soft at the edge and in waves, until the app's own picture for the word `indigo` fills the window, and closes over it again. |
 | Graditar | Grows its gradient from a seed: the point where the pointer first touched it, or the dot of the i when nothing is pointing at it. The gradient is Graditar's own, for the seed `graditar`. |
 | Garage | Comes apart into an exploded view, with a centre line through the parts and a numbered callout on each. |
 | Facey | Has an expression, and it follows the pointer: a smile below the name, a frown above it. |
