@@ -24,6 +24,8 @@ export interface Lit {
   id: string | null;
   /** What was touched to bring it forward. */
   from: Element | null;
+  /** Only a tap holds it there. Neither the mouse nor the keyboard is on it. */
+  pinned: boolean;
 }
 
 export const LIT = "lit";
@@ -45,8 +47,7 @@ export function focus() {
   const root = document.documentElement;
   let hovered: Element | null = null;
   let pinned: Element | null = null;
-  let shown: string | null = null;
-  let shownFrom: Element | null = null;
+  let shown: Lit = { id: null, from: null, pinned: false };
 
   const holder = (target: EventTarget | null) =>
     target instanceof Element ? target.closest<HTMLElement>("[data-note]") : null;
@@ -54,29 +55,25 @@ export function focus() {
 
   const render = () => {
     const from = hovered ?? pinned;
-    const next = idOf(from);
-    if (next === shown) {
-      // A quick pointer can go straight from a name to its own note. Nothing changes
-      // on the page, but who is listening may care which of the two it is on.
-      if (from !== shownFrom) {
-        shownFrom = from;
-        document.dispatchEvent(new CustomEvent<Lit>(LIT, { detail: { id: next, from } }));
-      }
-      return;
-    }
+    const last = shown;
+    const next: Lit = { id: idOf(from), from, pinned: from !== hovered };
+    if (next.id === last.id && next.from === last.from && next.pinned === last.pinned) return;
     shown = next;
-    shownFrom = from;
 
-    for (const el of document.querySelectorAll("[data-lit]")) el.removeAttribute("data-lit");
-    if (next) {
-      const all = `[data-note="${CSS.escape(next)}"]`;
-      for (const el of document.querySelectorAll(all)) el.setAttribute("data-lit", "");
-      root.dataset.focus = next;
-    } else {
-      delete root.dataset.focus;
+    // A quick pointer can go straight from a name to its own note. Nothing changes on the
+    // page, but who is listening may care which of the two it is on.
+    if (next.id !== last.id) {
+      for (const el of document.querySelectorAll("[data-lit]")) el.removeAttribute("data-lit");
+      if (next.id) {
+        const all = `[data-note="${CSS.escape(next.id)}"]`;
+        for (const el of document.querySelectorAll(all)) el.setAttribute("data-lit", "");
+        root.dataset.focus = next.id;
+      } else {
+        delete root.dataset.focus;
+      }
     }
 
-    document.dispatchEvent(new CustomEvent<Lit>(LIT, { detail: { id: next, from } }));
+    document.dispatchEvent(new CustomEvent<Lit>(LIT, { detail: next }));
   };
 
   const release = () => {

@@ -32,7 +32,7 @@ export function preview() {
   /** The note the picture is standing beside, while it is shown. */
   let note: HTMLElement | null = null;
   /** What was last brought forward, in case the mouse turns up only after it was. */
-  let last: Lit = { id: null, from: null };
+  let last: Lit = { id: null, from: null, pinned: false };
 
   const mover: Mover = {
     step(dt) {
@@ -149,13 +149,14 @@ export function preview() {
 
   /** Show the picture, or put it away, for whatever is forward now. */
   function consider() {
-    const { id, from } = last;
+    const { id, from, pinned } = last;
     const target = from?.closest<HTMLElement>(".note") ?? null;
     const has = id ? el!.querySelector(`.preview__shot[data-note="${CSS.escape(id)}"]`) : null;
     // Only for a note that was pointed at or tabbed to. A tap pins a note with no
-    // pointer on it, and a touch screen never unhides the picture at all.
-    const pointed = Boolean(target && (target.matches(":hover") || target.matches(":has(:focus-visible)")));
-    if (target && has && pointed && !el!.hidden) show(target);
+    // pointer on it, and a touch screen never unhides the picture at all. (It is too soon
+    // to ask for :hover here. When the page has moved under the mouse, Safari says what the
+    // mouse is on first, and :hover catches up later.)
+    if (target && has && !pinned && !el!.hidden) show(target);
     else hide();
   }
 }
